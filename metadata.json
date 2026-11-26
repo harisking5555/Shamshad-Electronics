@@ -1,0 +1,6 @@
+{
+  "name": "Shamshad Electronics",
+  "description": "Online home appliances and electronics storefront for Shamshad Electronics (Since 1972), featuring category browsing, product pages, EMI calculator, comparison tool, cart, checkout, and order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
