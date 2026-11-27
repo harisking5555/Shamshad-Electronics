@@ -28,21 +28,21 @@ import {
   Award,
   Clock,
 } from 'lucide-react';
-import { BRANDS, CATEGORIES, STORE_FAQS, STORE_INFO, STORE_TESTIMONIALS } from '../data/catalog';
-import { ActiveView, CategoryId, Product } from '../types/store';
+import { BRANDS, CATEGORIES, STORE_FAQS, STORE_TESTIMONIALS } from '../data/catalog';
+import { ActiveView, CategoryId, CustomerInquiry, HeroSlide, Product, StoreSettings } from '../types/store';
 import { formatPKR } from '../utils/format';
 import { ProductCard } from './ProductCard';
 import { ProductImage } from './ProductImage';
 import { GuideType } from './BuyingGuideModal';
-import { FacebookIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon, CategoryIcon } from './SocialIcons';
 
 interface HomeViewProps {
   products: Product[];
-  compareIds: string[];
+  settings: StoreSettings;
   onNavigate: (view: ActiveView) => void;
   onAddToCart: (product: Product) => void;
-  onToggleCompare: (productId: string) => void;
   onOpenGuide: (guide: GuideType) => void;
+  onSubmitInquiry: (inquiry: CustomerInquiry) => Promise<void>;
 }
 
 type HomeTab =
@@ -56,44 +56,13 @@ type HomeTab =
   | 'air-coolers'
   | 'home-audio';
 
-const BANNER_SLIDES = [
-  {
-    id: 'banner-1',
-    eyebrow: 'Official Authorized Retailer · Since 1972',
-    title: 'Genuine Home Appliances Built for Everyday Comfort',
-    subtitle:
-      'Shop factory-sealed inverter ACs, refrigerators, 4K smart TVs, and kitchen essentials from Gree, Dawlance, Haier, Samsung & TCL.',
-    priceNote: 'Split ACs Starting Rs. 129,900',
-    badge: '100% Brand Warranty',
-    image: STORE_INFO.heroImage,
-    ctaLabel: 'Shop All Appliances',
-    ctaView: { type: 'catalog' } as ActiveView,
-  },
-  {
-    id: 'banner-2',
-    eyebrow: '0% Markup Monthly Installments',
-    title: 'Upgrade Now & Pay Monthly Over 3 to 12 Months',
-    subtitle:
-      'Flexible zero-markup installment plans available on Bank Alfalah, Meezan Bank, MCB & HBL credit cards with fast nationwide delivery.',
-    priceNote: 'QLED 4K TVs from Rs. 8,242/mo',
-    badge: '0% Bank EMI Plans',
-    image: '/src/assets/images/prod_led_tv_1795715576595.jpg',
-    ctaLabel: 'Explore EMI Plans',
-    ctaView: { type: 'emi-plans' } as ActiveView,
-  },
-  {
-    id: 'banner-3',
-    eyebrow: 'Summer Cooling & Inverter Deals',
-    title: 'T3 Tropical Inverter ACs & A++ Energy-Saving Fridges',
-    subtitle:
-      'Low-voltage startup units with pure copper condensers, engineered for peak summer temperatures and reliable power savings.',
-    priceNote: 'Refrigerators from Rs. 94,500',
-    badge: 'Nationwide Open-Box COD',
-    image: '/src/assets/images/prod_air_conditioner_1795715575905.jpg',
-    ctaLabel: 'Browse Inverter ACs',
-    ctaView: { type: 'catalog', categoryId: 'air-conditioners' } as ActiveView,
-  },
-];
+const resolveSlideTargetView = (targetViewType: HeroSlide['targetViewType']): ActiveView => {
+  if (targetViewType === 'emi-plans') return { type: 'emi-plans' };
+  if (targetViewType === 'air-conditioners') {
+    return { type: 'catalog', categoryId: 'air-conditioners' };
+  }
+  return { type: 'catalog' };
+};
 
 const HOME_TABS: {
   id: HomeTab;
@@ -113,12 +82,13 @@ const HOME_TABS: {
 
 export const HomeView: React.FC<HomeViewProps> = ({
   products,
-  compareIds,
+  settings,
   onNavigate,
   onAddToCart,
-  onToggleCompare,
   onOpenGuide,
+  onSubmitInquiry,
 }) => {
+  const heroSlides = settings.heroSlides.length > 0 ? settings.heroSlides : [];
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [heroSearch, setHeroSearch] = useState('');
@@ -130,15 +100,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactMessage, setContactMessage] = useState('');
+  const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactSent, setContactSent] = useState(false);
 
+  const slideCount = heroSlides.length || 1;
+  const safeActiveSlide = activeSlide % slideCount;
+
   useEffect(() => {
-    if (heroPaused) return;
+    if (heroPaused || heroSlides.length <= 1) return;
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % BANNER_SLIDES.length);
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [heroPaused]);
+  }, [heroPaused, heroSlides.length]);
 
   const testimonialPages = Math.ceil(STORE_TESTIMONIALS.length / 2);
   useEffect(() => {
@@ -159,13 +133,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
     onNavigate({ type: 'catalog', query: q });
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactName.trim() || !contactPhone.trim() || !contactMessage.trim()) return;
-    setContactSent(true);
-    setContactName('');
-    setContactPhone('');
-    setContactMessage('');
+    setContactSubmitting(true);
+    try {
+      await onSubmitInquiry({
+        id: `INQ-${Date.now()}`,
+        name: contactName.trim(),
+        phone: contactPhone.trim(),
+        subject: 'Home Page Quick Inquiry',
+        message: contactMessage.trim(),
+        createdAt: new Date().toLocaleDateString('en-PK', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+      });
+      setContactSent(true);
+      setContactName('');
+      setContactPhone('');
+      setContactMessage('');
+    } finally {
+      setContactSubmitting(false);
+    }
   };
 
   const tabProducts =
@@ -173,7 +164,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
       ? products.filter((p) => p.isFeatured).slice(0, 8)
       : products.filter((p) => p.categoryId === activeTab);
 
-  const currentSlide = BANNER_SLIDES[activeSlide];
+  const currentSlide = heroSlides[safeActiveSlide] || {
+    id: 'fallback',
+    eyebrow: `Official Authorized Retailer · Since ${settings.foundedYear}`,
+    title: 'Genuine Home Appliances Built for Everyday Comfort',
+    subtitle: settings.aboutSummary,
+    priceNote: 'Split ACs Starting Rs. 129,900',
+    badge: settings.freeDeliveryNote,
+    image: settings.heroImage,
+    ctaLabel: 'Shop All Appliances',
+    targetViewType: 'catalog' as const,
+  };
   const visibleTestimonials = STORE_TESTIMONIALS.slice(
     testimonialSlide * 2,
     testimonialSlide * 2 + 2
@@ -200,7 +201,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {currentSlide.title}
               </h1>
 
-              <p className="text-xs sm:text-base text-[#4B5563] leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed max-w-lg line-clamp-2">
                 {currentSlide.subtitle}
               </p>
 
@@ -229,7 +230,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => onNavigate(currentSlide.ctaView)}
+                  onClick={() => onNavigate(resolveSlideTargetView(currentSlide.targetViewType))}
                   className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors"
                 >
                   <span>{currentSlide.ctaLabel}</span>
@@ -252,7 +253,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     type="button"
                     onClick={() =>
                       setActiveSlide(
-                        (prev) => (prev - 1 + BANNER_SLIDES.length) % BANNER_SLIDES.length
+                        (prev) => (prev - 1 + slideCount) % slideCount
                       )
                     }
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border border-[#DCE2EA] rounded-md transition-colors"
@@ -261,21 +262,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <span>Prev</span>
                   </button>
                   <div className="flex items-center gap-1.5 px-1">
-                    {BANNER_SLIDES.map((s, idx) => (
+                    {heroSlides.map((s, idx) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => setActiveSlide(idx)}
                         aria-label={`Slide ${idx + 1}`}
                         className={`h-2 rounded-full transition-all ${
-                          activeSlide === idx ? 'w-6 bg-[#0369A1]' : 'w-2 bg-[#CBD5E1]'
+                          safeActiveSlide === idx ? 'w-6 bg-[#0369A1]' : 'w-2 bg-[#CBD5E1]'
                         }`}
                       />
                     ))}
                   </div>
                   <button
                     type="button"
-                    onClick={() => setActiveSlide((prev) => (prev + 1) % BANNER_SLIDES.length)}
+                    onClick={() => setActiveSlide((prev) => (prev + 1) % slideCount)}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border border-[#DCE2EA] rounded-md transition-colors"
                   >
                     <span>Next</span>
@@ -308,12 +309,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* 4-Column Store Assurance Strip */}
-          <div className="mt-7 pt-6 border-t border-[#E5E9F0] grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="mt-6 pt-5 border-t border-[#E5E9F0] grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
-              { icon: ShieldCheck, title: '100% Genuine Stock', desc: 'Official brand warranty cards' },
-              { icon: CreditCard, title: '0% Markup Bank EMI', desc: 'Alfalah, Meezan, MCB & HBL' },
-              { icon: TrendingDown, title: '365-Day Price History', desc: 'Transparent daily market rates' },
-              { icon: Truck, title: 'Nationwide COD', desc: 'Free delivery above Rs. 25,000' },
+              { icon: ShieldCheck, title: 'Genuine Warranty', desc: 'Official sealed stock' },
+              { icon: CreditCard, title: '0% Bank EMI', desc: '3 to 12 months plans' },
+              { icon: TrendingDown, title: 'Daily Rates', desc: 'Transparent market pricing' },
+              { icon: Truck, title: 'Free Delivery', desc: 'All across Pakistan' },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -358,42 +359,49 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => onNavigate({ type: 'catalog', categoryId: category.id })}
-              className="group bg-white border border-[#DCE2EA] rounded-xl overflow-hidden text-left hover:border-[#0369A1] hover:shadow-md transition-all flex flex-col"
-            >
-              <div className="aspect-[4/3] bg-[#F8FAFC] overflow-hidden border-b border-[#E5E9F0]">
-                <ProductImage
-                  src={category.image}
-                  alt={category.name}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2">
-                <div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          {CATEGORIES.map((category) => {
+            const catProducts = products.filter((p) => p.categoryId === category.id);
+            const liveCount = catProducts.length;
+            const liveMinPrice =
+              liveCount > 0
+                ? Math.min(...catProducts.map((p) => p.price))
+                : category.startingPrice;
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => onNavigate({ type: 'catalog', categoryId: category.id })}
+                className="group bg-white border border-[#DCE2EA] rounded-xl overflow-hidden text-left hover:border-[#0369A1] hover:shadow-md transition-all flex flex-col"
+              >
+                <div className="relative aspect-[4/3] bg-[#F8FAFC] overflow-hidden border-b border-[#E5E9F0]">
+                  <ProductImage
+                    src={category.image}
+                    alt={category.name}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <span className="absolute top-2 left-2 sm:top-3 sm:left-3 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/95 backdrop-blur-sm border border-[#DCE2EA] text-[10px] sm:text-[11px] font-bold text-[#0E4478] shadow-sm">
+                    <CategoryIcon categoryId={category.id} className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0369A1]" />
+                    <span>{liveCount} {liveCount === 1 ? 'Model' : 'Models'}</span>
+                  </span>
+                </div>
+                <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2">
                   <h3 className="font-display font-semibold text-xs sm:text-base text-[#18212F] group-hover:text-[#0E4478] line-clamp-1">
                     {category.name}
                   </h3>
-                  <p className="hidden sm:block text-xs text-[#6B7280] mt-0.5 line-clamp-1">
-                    {category.description}
-                  </p>
+                  <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-[#F0F3F7] text-[10px] sm:text-xs">
+                    <span className="font-semibold text-[#0E4478] tabular-nums truncate">
+                      From {formatPKR(liveMinPrice)}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 font-semibold text-[#0369A1] shrink-0">
+                      <span>Explore</span>
+                      <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0F3F7] text-[10px] sm:text-xs">
-                  <span className="font-semibold text-[#0E4478] tabular-nums">
-                    From {formatPKR(category.startingPrice)}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#0369A1]">
-                    <span>Explore</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -431,18 +439,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
-          {tabProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              isCompared={compareIds.includes(product.id)}
-              onOpenProduct={(id) => onNavigate({ type: 'product', productId: id })}
-              onAddToCart={onAddToCart}
-              onToggleCompare={onToggleCompare}
-            />
-          ))}
-        </div>
+        {tabProducts.length === 0 ? (
+          <div className="bg-white border border-[#DCE2EA] rounded-xl p-8 text-center">
+            <p className="text-sm text-[#4B5563] mb-3">
+              No appliances currently listed in this tab.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate({ type: 'catalog' })}
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#0E4478] rounded-lg"
+            >
+              Browse All Appliances
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            {tabProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onOpenProduct={(id) => onNavigate({ type: 'product', productId: id })}
+                onAddToCart={onAddToCart}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="mt-6 text-center">
           <button
@@ -568,13 +589,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="bg-white border border-[#DCE2EA] rounded-xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
             <p className="text-xs font-bold uppercase tracking-wider text-[#0369A1]">
-              About Shamshad Electronics · Since 1972
+              About {settings.name} · Since {settings.foundedYear}
             </p>
             <h2 className="font-display font-bold text-xl sm:text-3xl text-[#18212F] leading-snug">
-              Authorized Home Appliances Retailer Serving Families Since 1972
+              {settings.aboutHeadline}
             </h2>
             <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-              Operating for over 54 years, Shamshad Electronics supplies factory-sealed home appliances directly from authorized brand distributors. Every purchase includes a stamped manufacturer warranty card, transparent market rates, and nationwide Cash on Delivery with open-box verification.
+              {settings.aboutSummary}
             </p>
             <div className="pt-1 flex flex-wrap gap-3">
               <button
@@ -597,10 +618,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
             {[
-              { val: '1972', lbl: 'Year Established' },
-              { val: '10+ Brands', lbl: 'Authorized Partners' },
+              { val: String(settings.foundedYear), lbl: 'Year Established' },
+              { val: `${settings.branches.length} Branches`, lbl: 'Charsadda Showrooms' },
               { val: '0% EMI', lbl: 'Partner Banks' },
-              { val: '7 Days', lbl: 'Replacement Policy' },
+              { val: 'Free', lbl: 'All-Pakistan Delivery' },
             ].map((s) => (
               <div key={s.lbl} className="p-4 rounded-xl bg-[#F8FAFC] border border-[#DCE2EA]">
                 <p className="font-display font-bold text-lg sm:text-2xl text-[#0E4478] tabular-nums">
@@ -745,14 +766,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="bg-white border border-[#DCE2EA] rounded-xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           <div className="lg:col-span-5 space-y-4">
             <div>
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0369A1] mb-1">
-                Showroom &amp; Helpline
-              </p>
               <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0E4478]">
-                Contact Sales &amp; Support
+                Contact &amp; Branches
               </h2>
-              <p className="text-xs sm:text-sm text-[#4B5563] mt-1.5">
-                Reach our showroom team for stock availability, installation guidance, or installment inquiries.
+              <p className="text-xs sm:text-sm text-[#4B5563] mt-1">
+                Visit our showrooms or message us for pricing &amp; availability.
               </p>
             </div>
 
@@ -760,31 +778,37 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#0369A1] shrink-0" />
                 <a
-                  href={`tel:${STORE_INFO.phone.replace(/\s+/g, '')}`}
+                  href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}
                   className="font-semibold text-[#18212F] hover:text-[#0E4478] tabular-nums"
                 >
-                  {STORE_INFO.phone}
+                  {settings.phone}
                 </a>
+                <span className="text-[11px] text-[#6B7280]">(EasyPaisa / JazzCash)</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#0369A1] shrink-0" />
-                <a href={`mailto:${STORE_INFO.email}`} className="hover:text-[#0E4478]">
-                  {STORE_INFO.email}
+                <a href={`mailto:${settings.email}`} className="hover:text-[#0E4478]">
+                  {settings.email}
                 </a>
               </div>
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#0369A1] mt-0.5 shrink-0" />
-                <span>{STORE_INFO.address}</span>
-              </div>
+              {settings.branches.map((branch) => (
+                <div key={branch.id} className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#0369A1] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="font-semibold text-[#0E4478] text-xs">{branch.name}</p>
+                    <p className="text-xs text-[#374151]">{branch.address}</p>
+                  </div>
+                </div>
+              ))}
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#0369A1] mt-0.5 shrink-0" />
-                <span>{STORE_INFO.hours}</span>
+                <span>{settings.hours}</span>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
-                href={`https://wa.me/${STORE_INFO.whatsappNumber}`}
+                href={`https://wa.me/${settings.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-lg transition-colors"
@@ -793,23 +817,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span>WhatsApp</span>
               </a>
               <a
-                href={STORE_INFO.social.tiktok}
+                href={settings.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#18212F] bg-[#F8FAFC] border border-[#DCE2EA] hover:border-[#0E4478] rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1877F2] bg-[#EEF4FF] border border-[#BFDBFE] hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors"
               >
-                <TikTokIcon className="w-3.5 h-3.5" />
-                <span>TikTok</span>
-              </a>
-              <a
-                href={STORE_INFO.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#18212F] bg-[#F8FAFC] border border-[#DCE2EA] hover:border-[#1877F2] rounded-lg transition-colors"
-              >
-                <FacebookIcon className="w-3.5 h-3.5 text-[#1877F2]" />
+                <FacebookIcon className="w-3.5 h-3.5" />
                 <span>Facebook</span>
               </a>
+              <a
+                href={settings.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#E1306C] bg-[#FDF2F8] border border-[#FBCFE8] hover:bg-[#E1306C] hover:text-white rounded-lg transition-colors"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+                <span>Instagram</span>
+              </a>
+              {settings.social.tiktok && (
+                <a
+                  href={settings.social.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#111827] bg-[#F3F4F6] border border-[#D1D5DB] hover:bg-[#111827] hover:text-white rounded-lg transition-colors"
+                >
+                  <TikTokIcon className="w-3.5 h-3.5" />
+                  <span>TikTok</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -864,10 +899,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors"
+                  disabled={contactSubmitting}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg transition-colors"
                 >
                   <Send className="w-4 h-4" />
-                  <span>Send Message</span>
+                  <span>{contactSubmitting ? 'Sending...' : 'Send Message'}</span>
                 </button>
               </form>
             )}

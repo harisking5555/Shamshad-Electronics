@@ -1,28 +1,51 @@
 import React, { useState } from 'react';
-import { Phone, Mail, MapPin, Clock, CheckCircle2, Send } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, CheckCircle2, Send, Building2, Smartphone } from 'lucide-react';
 import { motion } from 'motion/react';
-import { STORE_INFO } from '../data/catalog';
-import { ActiveView } from '../types/store';
-import { FacebookIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
+import { ActiveView, CustomerInquiry, StoreSettings } from '../types/store';
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
 
 interface ContactPageViewProps {
+  settings: StoreSettings;
   onNavigate: (view: ActiveView) => void;
+  onSubmitInquiry: (inquiry: CustomerInquiry) => Promise<void>;
 }
 
-export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) => {
+export const ContactPageView: React.FC<ContactPageViewProps> = ({
+  settings,
+  onNavigate,
+  onSubmitInquiry,
+}) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [subject, setSubject] = useState('Product Price & Availability');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) return;
-    setSubmitted(true);
-    setName('');
-    setPhone('');
-    setMessage('');
+    setSubmitting(true);
+    try {
+      await onSubmitInquiry({
+        id: `INQ-${Date.now()}`,
+        name: name.trim(),
+        phone: phone.trim(),
+        subject,
+        message: message.trim(),
+        createdAt: new Date().toLocaleDateString('en-PK', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+      });
+      setSubmitted(true);
+      setName('');
+      setPhone('');
+      setMessage('');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -48,10 +71,10 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) 
               Sales &amp; Support Desk
             </p>
             <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#18212F]">
-              Contact Shamshad Electronics
+              Contact {settings.name}
             </h1>
             <p className="text-xs sm:text-sm text-[#4B5563] mt-2">
-              Need bulk pricing, 0% bank installment guidance, or order dispatch updates? Reach our team directly.
+              Need bulk pricing, 0% bank installment guidance, or order dispatch updates? Visit either of our two branches or reach our team directly.
             </p>
           </div>
 
@@ -59,12 +82,12 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) 
             <div className="flex items-start gap-3">
               <Phone className="w-4 h-4 text-[#0284C7] mt-1 shrink-0" />
               <div>
-                <p className="text-xs text-[#6B7280]">Phone / Sales Helpline</p>
+                <p className="text-xs text-[#6B7280]">Phone / WhatsApp / EasyPaisa / JazzCash</p>
                 <a
-                  href={`tel:${STORE_INFO.phone.replace(/\s+/g, '')}`}
+                  href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}
                   className="font-semibold text-[#18212F] hover:text-[#0E4478] tabular-nums"
                 >
-                  {STORE_INFO.phone}
+                  {settings.phone}
                 </a>
               </div>
             </div>
@@ -73,32 +96,63 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) 
               <Mail className="w-4 h-4 text-[#0284C7] mt-1 shrink-0" />
               <div>
                 <p className="text-xs text-[#6B7280]">Email Support</p>
-                <a href={`mailto:${STORE_INFO.email}`} className="font-semibold text-[#18212F] hover:text-[#0E4478]">
-                  {STORE_INFO.email}
+                <a href={`mailto:${settings.email}`} className="font-semibold text-[#18212F] hover:text-[#0E4478]">
+                  {settings.email}
                 </a>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 text-[#0284C7] mt-1 shrink-0" />
-              <div>
-                <p className="text-xs text-[#6B7280]">Showroom Address</p>
-                <p className="font-medium text-[#18212F]">{STORE_INFO.address}</p>
+            {settings.branches.map((branch) => (
+              <div key={branch.id} className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-[#0284C7] mt-1 shrink-0" />
+                <div>
+                  <p className="text-xs font-semibold text-[#0E4478]">{branch.name}</p>
+                  <p className="font-medium text-[#18212F] text-xs sm:text-sm">{branch.address}</p>
+                </div>
               </div>
-            </div>
+            ))}
 
             <div className="flex items-start gap-3">
               <Clock className="w-4 h-4 text-[#0284C7] mt-1 shrink-0" />
               <div>
                 <p className="text-xs text-[#6B7280]">Business Hours</p>
-                <p className="font-medium text-[#18212F]">{STORE_INFO.hours}</p>
+                <p className="font-medium text-[#18212F]">{settings.hours}</p>
               </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E2E7EF] flex flex-wrap gap-2.5">
+          {/* Payment Accounts Summary */}
+          <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#DCE2EA] space-y-2.5 text-xs">
+            <p className="font-display font-bold text-[#0E4478] uppercase tracking-wider text-[11px]">
+              Official Payment Accounts ({settings.bankTransferDetails.accountTitle})
+            </p>
+            <div className="flex items-start gap-2">
+              <Building2 className="w-4 h-4 text-[#0369A1] shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-[#18212F]">
+                  {settings.bankTransferDetails.bankName} ({settings.bankTransferDetails.branchName})
+                </p>
+                <p className="font-mono text-[11px] text-[#374151] select-all">
+                  IBAN: {settings.bankTransferDetails.iban}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <Smartphone className="w-4 h-4 text-[#0F7A48] shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-[#18212F]">
+                  {settings.walletDetails.services}
+                </p>
+                <p className="font-mono text-[11px] text-[#374151] select-all">
+                  {settings.walletDetails.number} · Title: {settings.walletDetails.accountTitle}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 flex flex-wrap gap-2.5">
             <a
-              href={`https://wa.me/${STORE_INFO.whatsappNumber}`}
+              href={`https://wa.me/${settings.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg hover:bg-[#D1FAE5] transition-colors"
@@ -107,23 +161,34 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) 
               <span>WhatsApp Chat</span>
             </a>
             <a
-              href={STORE_INFO.social.tiktok}
+              href={settings.social.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#18212F] bg-[#F6F8FB] border border-[#E2E7EF] hover:bg-[#0E4478] hover:text-white rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#1877F2] bg-[#EEF4FF] border border-[#BFDBFE] hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors"
             >
-              <TikTokIcon className="w-4 h-4" />
-              TikTok
+              <FacebookIcon className="w-4 h-4" />
+              <span>Facebook</span>
             </a>
             <a
-              href={STORE_INFO.social.facebook}
+              href={settings.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#18212F] bg-[#F6F8FB] border border-[#E2E7EF] hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#E1306C] bg-[#FDF2F8] border border-[#FBCFE8] hover:bg-[#E1306C] hover:text-white rounded-lg transition-colors"
             >
-              <FacebookIcon className="w-4 h-4 text-[#1877F2]" />
-              Facebook
+              <InstagramIcon className="w-4 h-4" />
+              <span>Instagram</span>
             </a>
+            {settings.social.tiktok && (
+              <a
+                href={settings.social.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#111827] bg-[#F3F4F6] border border-[#D1D5DB] hover:bg-[#111827] hover:text-white rounded-lg transition-colors"
+              >
+                <TikTokIcon className="w-4 h-4" />
+                <span>TikTok</span>
+              </a>
+            )}
           </div>
         </div>
 
@@ -143,7 +208,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) 
                 <span>Inquiry Received!</span>
               </div>
               <p className="text-xs sm:text-sm text-[#374151]">
-                Thank you for contacting Shamshad Electronics. Our showroom team will call or message you back shortly.
+                Thank you for contacting {settings.name}. Our showroom team will call or message you back shortly.
               </p>
               <button
                 type="button"
@@ -208,11 +273,12 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({ onNavigate }) 
 
               <motion.button
                 type="submit"
+                disabled={submitting}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg transition-colors"
               >
                 <Send className="w-4 h-4" />
-                <span>Send Inquiry</span>
+                <span>{submitting ? 'Sending...' : 'Send Inquiry'}</span>
               </motion.button>
             </form>
           )}

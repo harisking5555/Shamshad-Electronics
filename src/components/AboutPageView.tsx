@@ -1,15 +1,15 @@
 import React from 'react';
-import { Award, ShieldCheck, Truck, Users, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Award, ShieldCheck, Truck, Users, ArrowRight, CheckCircle2, MapPin, Phone } from 'lucide-react';
 import { motion } from 'motion/react';
-import { STORE_INFO } from '../data/catalog';
-import { ActiveView } from '../types/store';
+import { ActiveView, StoreSettings } from '../types/store';
 import { ProductImage } from './ProductImage';
 
 interface AboutPageViewProps {
+  settings: StoreSettings;
   onNavigate: (view: ActiveView) => void;
 }
 
-export const AboutPageView: React.FC<AboutPageViewProps> = ({ onNavigate }) => {
+export const AboutPageView: React.FC<AboutPageViewProps> = ({ settings, onNavigate }) => {
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
       {/* Breadcrumb */}
@@ -30,13 +30,13 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({ onNavigate }) => {
       >
         <div className="lg:col-span-6 space-y-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#0284C7]">
-            Heritage &amp; Trust · Since 1972
+            Heritage &amp; Trust · Since {settings.foundedYear}
           </p>
           <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#18212F] leading-tight text-balance">
-            Over Five Decades of Genuine Home Appliances &amp; Honest Pricing
+            {settings.aboutHeadline}
           </h1>
           <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-            Founded in 1972, Shamshad Electronics has grown from a family-run electronics showroom into a trusted destination for modern inverter air conditioners, refrigerators, 4K QLED TVs, and kitchen appliances across Pakistan.
+            {settings.aboutSummary}
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <button
@@ -52,15 +52,15 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({ onNavigate }) => {
               onClick={() => onNavigate({ type: 'contact' })}
               className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors"
             >
-              Visit or Contact Us
+              Visit Both Branches
             </button>
           </div>
         </div>
 
         <div className="lg:col-span-6 h-60 sm:h-80 rounded-xl overflow-hidden border border-[#E2E7EF]">
           <ProductImage
-            src={STORE_INFO.heroImage}
-            alt="Shamshad Electronics showroom heritage"
+            src={settings.heroImage}
+            alt={`${settings.name} showroom heritage`}
             className="w-full h-full object-cover"
           />
         </div>
@@ -69,10 +69,10 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({ onNavigate }) => {
       {/* Key Proof Metrics */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {[
-          { icon: Award, value: '1972', label: 'Year Established' },
+          { icon: Award, value: String(settings.foundedYear), label: 'Year Established' },
           { icon: ShieldCheck, value: '100%', label: 'Factory-Sealed Stock' },
-          { icon: Users, value: '10+ Brands', label: 'Authorized Partners' },
-          { icon: Truck, value: 'Nationwide', label: 'Cash on Delivery & EMI' },
+          { icon: Users, value: `${settings.branches.length} Branches`, label: 'Charsadda Showrooms' },
+          { icon: Truck, value: 'Free Delivery', label: 'Across All of Pakistan' },
         ].map((stat, i) => {
           const Icon = stat.icon;
           return (
@@ -94,6 +94,35 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({ onNavigate }) => {
         })}
       </section>
 
+      {/* Our Two Branches */}
+      <section className="bg-white border border-[#E2E7EF] rounded-xl p-6 sm:p-8 space-y-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0284C7]">
+            Visit Us in Person
+          </p>
+          <h2 className="font-display font-bold text-xl sm:text-2xl text-[#18212F] mt-1">
+            Our Showrooms
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {settings.branches.map((branch) => (
+            <div key={branch.id} className="p-5 rounded-xl bg-[#F8FAFC] border border-[#DCE2EA] space-y-2">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#0369A1] shrink-0 mt-1" />
+                <div>
+                  <h3 className="font-display font-bold text-base text-[#0E4478]">{branch.name}</h3>
+                  <p className="text-xs sm:text-sm text-[#374151] mt-1">{branch.address}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-[#4B5563] pl-6">
+                <Phone className="w-3.5 h-3.5 text-[#0369A1]" />
+                <span className="font-semibold tabular-nums">{branch.phone}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Core Standards */}
       <section className="bg-white border border-[#E2E7EF] rounded-xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
@@ -102,8 +131,8 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({ onNavigate }) => {
             desc: 'Every unit ships with stamped brand warranty cards valid at authorized service centers across Pakistan.',
           },
           {
-            title: 'Transparent Daily Rates',
-            desc: 'We publish clear cash prices alongside 365-day historical pricing and 0% markup bank installment options.',
+            title: 'Free Nationwide Delivery',
+            desc: `${settings.freeDeliveryNote} with secure dispatch and transparent cash or 0% bank installment options.`,
           },
           {
             title: 'Open-Box COD Inspection',

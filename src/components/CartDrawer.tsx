@@ -1,13 +1,13 @@
 import React from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Truck } from 'lucide-react';
 import { CartItem } from '../types/store';
-import { STORE_INFO } from '../data/catalog';
 import { calculateMonthlyEMI, formatPKR } from '../utils/format';
 import { ProductImage } from './ProductImage';
 
 interface CartDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  freeDeliveryNote: string;
   onClose: () => void;
   onUpdateQuantity: (productId: string, variantId: string, delta: number) => void;
   onRemoveItem: (productId: string, variantId: string) => void;
@@ -18,6 +18,7 @@ interface CartDrawerProps {
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   items,
+  freeDeliveryNote,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
@@ -28,8 +29,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const freeDeliveryRemaining = Math.max(0, STORE_INFO.freeDeliveryThreshold - subtotal);
-  const progressPercent = Math.min(100, Math.round((subtotal / STORE_INFO.freeDeliveryThreshold) * 100));
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Cart">
@@ -53,32 +52,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close shopping cart"
-            className="p-2 text-[#4B5563] hover:text-[#18212F] hover:bg-[#F6F8FB] rounded-lg transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#18212F] hover:bg-[#F6F8FB] rounded-lg transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
+            <span>Close</span>
           </button>
         </div>
 
-        {/* Free Delivery Progress */}
+        {/* Free Delivery Banner */}
         {items.length > 0 && (
-          <div className="px-6 py-3 bg-[#F6F8FB] border-b border-[#E2E7EF]">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#18212F] mb-1.5">
-              <Truck className="w-4 h-4 text-[#0F7A48] shrink-0" />
-              {freeDeliveryRemaining === 0 ? (
-                <span className="text-[#0F7A48] font-semibold">
-                  You qualify for Free Nationwide Delivery
-                </span>
-              ) : (
-                <span className="tabular-nums">
-                  Add {formatPKR(freeDeliveryRemaining)} more for free nationwide delivery
-                </span>
-              )}
-            </div>
-            <div className="w-full h-1.5 bg-[#E2E7EF] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#0F7A48] transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
+          <div className="px-6 py-3 bg-[#ECFDF5] border-b border-[#A7F3D0]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0F7A48]">
+              <Truck className="w-4 h-4 shrink-0" />
+              <span>{freeDeliveryNote} — Shipping Rs. 0</span>
             </div>
           </div>
         )}
@@ -94,7 +80,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 Your cart is empty
               </h3>
               <p className="text-sm text-[#4B5563] max-w-xs mb-6">
-                Explore air conditioners, refrigerators, smart TVs, and home appliances with official warranty.
+                Explore air conditioners, refrigerators, smart TVs, and home appliances with official warranty and free nationwide delivery.
               </p>
               <button
                 type="button"
@@ -124,7 +110,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0E4478]">
-                        {item.brand} · {item.sku}
+                        {item.brand}
                       </p>
                       <h4 className="text-sm font-semibold text-[#18212F] line-clamp-2 leading-snug">
                         {item.title}
@@ -192,6 +178,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs text-[#0F7A48] font-medium">
+                <span>Delivery (All Pakistan)</span>
+                <span className="font-bold">FREE</span>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#0E4478] font-medium">
                 <span>0% Bank EMI available</span>
                 <span className="tabular-nums">From {formatPKR(calculateMonthlyEMI(subtotal, 12))}/mo</span>
               </div>

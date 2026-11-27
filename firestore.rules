@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'AiwfV4cr6jXJxH9dmPX3wp2WsLf1' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'id', 'categoryId', 'categoryName', 'brand', 'title',
+        'image', 'price', 'regularPrice', 'inStock'
+      ])
+      && data.id is string && data.id.size() <= 128
+      && data.categoryId in [
+        'air-conditioners', 'refrigerators', 'led-tvs', 'washing-machines',
+        'kitchen-appliances', 'water-dispensers', 'air-coolers', 'home-audio'
+      ]
+      && data.categoryName is string && data.categoryName.size() <= 80
+      && data.brand is string && data.brand.size() <= 60
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 180
+      && data.image is string && data.image.size() <= 600
+      && data.price is number && data.price >= 0
+      && data.regularPrice is number && data.regularPrice >= 0
+      && data.inStock is bool
+      && (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 10))
+      && (!('keyHighlights' in data) || (data.keyHighlights is list && data.keyHighlights.size() <= 12))
+      && (!('variants' in data) || (data.variants is list && data.variants.size() <= 12))
+      && (!('specs' in data) || (data.specs is list && data.specs.size() <= 30));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'id', 'createdAt', 'status', 'customer', 'paymentMethod',
+        'deliveryMethod', 'items', 'subtotal', 'shippingFee', 'total'
+      ])
+      && data.id is string && data.id.size() <= 64
+      && data.createdAt is string && data.createdAt.size() <= 80
+      && data.status in ['Confirmed', 'Quality Check', 'Dispatched', 'Delivered']
+      && data.paymentMethod in ['cod', 'emi', 'bank-transfer', 'easypaisa-jazzcash']
+      && data.deliveryMethod in ['standard', 'express']
+      && data.customer is map
+      && data.customer.fullName is string && data.customer.fullName.size() <= 120
+      && data.customer.phone is string && data.customer.phone.size() <= 40
+      && data.customer.city is string && data.customer.city.size() <= 80
+      && data.customer.address is string && data.customer.address.size() <= 300
+      && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+      && data.subtotal is number && data.subtotal >= 0
+      && data.shippingFee is number && data.shippingFee >= 0
+      && data.total is number && data.total >= 0;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['id', 'name', 'phone', 'message', 'createdAt'])
+      && data.keys().hasOnly(['id', 'name', 'phone', 'subject', 'message', 'createdAt'])
+      && data.id is string && data.id.size() <= 128
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+      && data.createdAt is string && data.createdAt.size() <= 80;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) && isValidOrder(incoming()) && incoming().status == 'Confirmed';
+      allow update: if isAdmin() && isValidId(orderId) && isValidOrder(incoming());
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming());
+      allow read, list, update, delete: if isAdmin();
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

@@ -12,6 +12,15 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
   order,
   onNavigate,
 }) => {
+  const paymentLabel =
+    order.paymentMethod === 'cod'
+      ? 'Cash on Delivery (COD)'
+      : order.paymentMethod === 'emi'
+      ? `0% Bank EMI (${order.emiBank})`
+      : order.paymentMethod === 'easypaisa-jazzcash'
+      ? 'EasyPaisa / JazzCash'
+      : 'Direct Bank Transfer (Faysal Bank)';
+
   return (
     <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-12">
       <div className="bg-white border border-[#E2E7EF] rounded-xl p-6 sm:p-10 space-y-8">
@@ -36,11 +45,10 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors self-start"
           >
             <Printer className="w-4 h-4" />
-            Print Receipt
+            <span>Print Receipt</span>
           </button>
         </div>
 
-        {/* Customer & Shipping Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
@@ -56,13 +64,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-1">
               Payment Method
             </p>
-            <p className="font-semibold text-[#18212F]">
-              {order.paymentMethod === 'cod'
-                ? 'Cash on Delivery (COD)'
-                : order.paymentMethod === 'emi'
-                ? `0% Bank EMI (${order.emiBank})`
-                : 'Direct Bank Transfer'}
-            </p>
+            <p className="font-semibold text-[#18212F]">{paymentLabel}</p>
             {order.paymentMethod === 'emi' && order.emiMonths && (
               <p className="text-xs text-[#0F7A48] font-medium mt-0.5 tabular-nums">
                 {order.emiMonths} Monthly Installments
@@ -76,13 +78,12 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
             </p>
             <p className="font-semibold text-[#0E4478] flex items-center gap-1.5">
               <Truck className="w-4 h-4 shrink-0" />
-              {order.estimatedDelivery}
+              <span>{order.estimatedDelivery}</span>
             </p>
             <p className="text-xs text-[#4B5563] mt-0.5">Official brand warranty enclosed</p>
           </div>
         </div>
 
-        {/* Itemized Receipt */}
         <div className="border border-[#E2E7EF] rounded-xl overflow-hidden">
           <div className="bg-[#F6F8FB] px-4 py-3 border-b border-[#E2E7EF] text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
             Order Receipt Summary
@@ -93,7 +94,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
                 <div>
                   <p className="font-semibold text-[#18212F]">{item.title}</p>
                   <p className="text-xs text-[#4B5563]">
-                    {item.variantLabel} · SKU {item.sku} · Qty {item.quantity}
+                    {item.variantLabel} · Qty {item.quantity}
                   </p>
                 </div>
                 <p className="font-bold text-[#0E4478] tabular-nums shrink-0">
@@ -108,8 +109,8 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
               <span className="tabular-nums">{formatPKR(order.subtotal)}</span>
             </div>
             <div className="flex justify-between text-[#4B5563]">
-              <span>Shipping</span>
-              <span className="tabular-nums">{order.shippingFee === 0 ? 'FREE' : formatPKR(order.shippingFee)}</span>
+              <span>Delivery Across Pakistan</span>
+              <span className="tabular-nums font-semibold text-[#0F7A48]">FREE</span>
             </div>
             {order.discount > 0 && (
               <div className="flex justify-between text-[#0F7A48]">
@@ -124,7 +125,6 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           </div>
         </div>
 
-        {/* Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"

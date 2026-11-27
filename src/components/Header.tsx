@@ -9,38 +9,26 @@ import {
   Info,
   PackageSearch,
   Phone,
-  ArrowLeftRight,
 } from 'lucide-react';
-import { STORE_INFO } from '../data/catalog';
-import { ActiveView } from '../types/store';
-import { FacebookIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
+import { ActiveView, StoreSettings } from '../types/store';
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
 
 interface HeaderProps {
   activeView: ActiveView;
+  settings: StoreSettings;
   cartCount: number;
-  compareCount: number;
   onNavigate: (view: ActiveView) => void;
   onOpenCart: () => void;
   onOpenSearch: () => void;
-  onOpenCompare: () => void;
 }
-
-const MARQUEE_ITEMS = [
-  'SHAMSHAD ELECTRONICS SINCE 1972',
-  '100% GENUINE OFFICIAL BRAND WARRANTY',
-  'FREE NATIONWIDE DELIVERY ABOVE RS. 25,000',
-  '0% MARKUP BANK EMI PLANS AVAILABLE',
-  `ORDER HELPLINE: ${STORE_INFO.phone}`,
-];
 
 export const Header: React.FC<HeaderProps> = ({
   activeView,
+  settings,
   cartCount,
-  compareCount,
   onNavigate,
   onOpenCart,
   onOpenSearch,
-  onOpenCompare,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -56,12 +44,21 @@ export const Header: React.FC<HeaderProps> = ({
     onNavigate(view);
   };
 
+  const marqueeItems =
+    settings.marqueeItems.length > 0
+      ? settings.marqueeItems
+      : [
+          'SHAMSHAD ELECTRONICS SINCE 1972',
+          settings.freeDeliveryNote.toUpperCase(),
+          `HELPLINE: ${settings.phone}`,
+        ];
+
   return (
     <>
       {/* Continuous Scrolling Marquee Top Bar */}
       <div className="bg-[#092E54] text-white h-8 flex items-center overflow-hidden marquee-wrapper">
         <div className="marquee-track flex items-center gap-8 text-[11px] sm:text-xs font-medium tracking-wide">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+          {[...marqueeItems, ...marqueeItems].map((item, idx) => (
             <span key={idx} className="inline-flex items-center gap-8 whitespace-nowrap">
               <span>{item}</span>
               <span className="text-[#38BDF8]" aria-hidden="true">
@@ -74,23 +71,23 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Clean Single-Row Sticky Main Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DCE2EA] shadow-[0_2px_10px_-4px_rgba(14,68,120,0.08)]">
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-3 lg:gap-8">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 h-[74px] sm:h-[86px] flex items-center justify-between gap-3 lg:gap-8">
           {/* Zone 1: Larger Standalone Logo (No text beside logo) */}
           <button
             type="button"
             onClick={() => handleNavClick({ type: 'home' })}
-            aria-label="Shamshad Electronics Home"
+            aria-label={`${settings.name} Home`}
             className="flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#0E4478] rounded"
           >
             <img
-              src={STORE_INFO.logoUrl}
-              alt="Shamshad Electronics Since 1972"
+              src={settings.logoUrl}
+              alt={`${settings.name} ${settings.tagline}`}
               referrerPolicy="no-referrer"
-              className="h-12 sm:h-14 md:h-16 w-auto object-contain"
+              className="h-14 sm:h-16 md:h-[72px] w-auto object-contain"
             />
           </button>
 
-          {/* Zone 2: Clean Desktop Navigation (Every icon paired with clear text) */}
+          {/* Zone 2: Clean Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-6" aria-label="Primary Navigation">
             <button
               type="button"
@@ -134,25 +131,14 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </nav>
 
-          {/* Zone 3: Search, Compare & Cart Actions (All with icon + text) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {compareCount > 0 && (
-              <button
-                type="button"
-                onClick={onOpenCompare}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors whitespace-nowrap shrink-0 tabular-nums"
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5 text-[#0369A1]" />
-                <span>Compare ({compareCount})</span>
-              </button>
-            )}
-
+          {/* Zone 3: Desktop Search + Cart + Mobile Menu */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#374151] bg-[#F3F5F8] hover:bg-[#E8EDF4] border border-[#DCE2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#374151] bg-[#F3F5F8] hover:bg-[#E8EDF4] border border-[#DCE2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0E4478]" />
+              <Search className="w-4 h-4 text-[#0E4478]" />
               <span>Search</span>
             </button>
 
@@ -231,43 +217,42 @@ export const Header: React.FC<HeaderProps> = ({
               <Phone className="w-4 h-4 text-[#0369A1]" />
               <span>Contact Us</span>
             </button>
-            {compareCount > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenCompare();
-                }}
-                className="flex items-center gap-2.5 w-full text-left px-3 py-2 text-xs font-semibold text-[#0E4478] hover:bg-[#F3F5F8] rounded-lg"
-              >
-                <ArrowLeftRight className="w-4 h-4 text-[#0369A1]" />
-                <span>Compare Selected ({compareCount})</span>
-              </button>
-            )}
-            <div className="pt-2.5 mt-1 border-t border-[#DCE2EA] flex flex-wrap items-center gap-3 px-2 text-xs font-medium text-[#374151]">
+
+            <div className="pt-2.5 mt-1 border-t border-[#DCE2EA] flex flex-wrap items-center gap-2 px-2 text-xs font-medium text-[#374151]">
               <a
-                href={STORE_INFO.social.tiktok}
+                href={settings.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#F3F5F8] hover:text-[#0E4478]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#EEF4FF] text-[#1877F2]"
               >
-                <TikTokIcon className="w-3.5 h-3.5" />
-                <span>TikTok</span>
-              </a>
-              <a
-                href={STORE_INFO.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#F3F5F8] hover:text-[#1877F2]"
-              >
-                <FacebookIcon className="w-3.5 h-3.5 text-[#1877F2]" />
+                <FacebookIcon className="w-3.5 h-3.5" />
                 <span>Facebook</span>
               </a>
               <a
-                href={`https://wa.me/${STORE_INFO.whatsappNumber}`}
+                href={settings.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#ECFDF5] text-[#0F7A48]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FDF2F8] text-[#E1306C]"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+                <span>Instagram</span>
+              </a>
+              {settings.social.tiktok && (
+                <a
+                  href={settings.social.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F3F4F6] text-[#111827]"
+                >
+                  <TikTokIcon className="w-3.5 h-3.5" />
+                  <span>TikTok</span>
+                </a>
+              )}
+              <a
+                href={`https://wa.me/${settings.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#ECFDF5] text-[#0F7A48]"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>

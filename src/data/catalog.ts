@@ -1,31 +1,55 @@
-import { Category, Order, Product } from '../types/store';
+import { Category, Order, Product, StoreSettings } from '../types/store';
 
-export const STORE_INFO = {
+export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   name: 'Shamshad Electronics',
   shortName: 'Shamshad Electronics',
   foundedYear: 1972,
   tagline: 'Since 1972',
   logoUrl: '/src/assets/logo.jpg',
   heroImage: '/src/assets/images/hero_appliances_showcase_1795715575065.jpg',
-  phone: '+92 300 0001972',
-  whatsappNumber: '923000001972',
-  email: 'info@shamshadelectronics.pk',
-  address: 'Main Electronics Market, Showroom #14, Pakistan',
-  hours: 'Mon – Sat: 10:30 AM – 9:30 PM',
-  freeDeliveryThreshold: 25000,
-  standardShippingFee: 850,
-  expressShippingFee: 1800,
+  phone: '0333-9258457',
+  whatsappNumber: '923339258457',
+  email: 'info@shamshadelectronics.store',
+  hours: 'Mon – Sat: 10:00 AM – 9:30 PM',
+  freeDeliveryNote: 'Free Delivery Across All of Pakistan',
+  freeDeliveryThreshold: 0,
+  standardShippingFee: 0,
+  expressShippingFee: 0,
   promoCode: 'SHAMSHAD5',
   promoPercent: 5,
+  branches: [
+    {
+      id: 'branch-1',
+      name: 'Branch 1 · Main Showroom (Charsadda)',
+      address: 'Main Tangi Road, Opposite GPO / Main Bazar, Charsadda, KPK',
+      city: 'Charsadda',
+      phone: '0333-9258457',
+    },
+    {
+      id: 'branch-2',
+      name: 'Branch 2 · Electronics Display Center (Charsadda)',
+      address: 'Mardan Road, Near Tehsil Chowk / Main Electronics Market, Charsadda, KPK',
+      city: 'Charsadda',
+      phone: '0333-9258457',
+    },
+  ],
   social: {
+    facebook:
+      'https://www.facebook.com/SHAMSHAD.ELECT?rdid=nDyyjN5T1rHC9OF4&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1NTSYx6d6f%2F#',
+    instagram:
+      'https://www.instagram.com/shamshadelectronics?fbclid=IwY2xjawV2KqZleHRuA2FlbQIxMABwZG9mAWJyaWQRMTNDOEdENlRqR2VYalJ0VU9zcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEf1KY3OPSLbFaLIEgDSuOzT1-8QlNGvTq46xveGzA7EqiAilr344r0eeo8-Yg_aem_O8k_oAVKWklOMpOxHdmxhA',
     tiktok: 'https://www.tiktok.com/@shamshadelectronics?_r=1&_t=ZS-9BjTmeKXVWU',
-    facebook: 'https://www.facebook.com/share/18xBV7shwG/',
   },
   bankTransferDetails: {
-    bankName: 'Meezan Bank Limited',
-    accountTitle: 'Shamshad Electronics',
-    accountNumber: '0241-0104892154',
-    iban: 'PK48MEZN0002410104892154',
+    bankName: 'Faysal Bank Limited',
+    branchName: 'Charsadda Branch',
+    accountTitle: 'SHAMSHAD ELECTRONICS',
+    iban: 'PK21FAYS3020301000014425',
+  },
+  walletDetails: {
+    accountTitle: 'SHAMSHAD ELECTRONICS',
+    number: '03339258457',
+    services: 'EasyPaisa & JazzCash',
   },
   partnerBanks: [
     { name: 'Bank Alfalah', plans: [3, 6, 9, 12], markup: '0% Markup' },
@@ -33,7 +57,58 @@ export const STORE_INFO = {
     { name: 'MCB Bank', plans: [3, 6, 9, 12], markup: '0% Markup' },
     { name: 'HBL', plans: [6, 12], markup: '0% Markup' },
   ],
+  marqueeItems: [
+    'SHAMSHAD ELECTRONICS SINCE 1972',
+    'FREE DELIVERY ACROSS ALL OF PAKISTAN',
+    '100% GENUINE OFFICIAL BRAND WARRANTY',
+    '0% MARKUP BANK EMI PLANS AVAILABLE',
+    'HELPLINE & WHATSAPP: 0333-9258457',
+  ],
+  heroSlides: [
+    {
+      id: 'banner-1',
+      eyebrow: 'Official Authorized Retailer · Since 1972',
+      title: 'Genuine Home Appliances Built for Everyday Comfort',
+      subtitle:
+        'Shop factory-sealed inverter ACs, refrigerators, 4K smart TVs, and kitchen essentials from Gree, Dawlance, Haier, Samsung & TCL with Free Delivery across Pakistan.',
+      priceNote: 'Split ACs Starting Rs. 129,900',
+      badge: 'Free Nationwide Delivery',
+      image: '/src/assets/images/hero_appliances_showcase_1795715575065.jpg',
+      ctaLabel: 'Shop All Appliances',
+      targetViewType: 'catalog',
+    },
+    {
+      id: 'banner-2',
+      eyebrow: '0% Markup Monthly Installments',
+      title: 'Upgrade Now & Pay Monthly Over 3 to 12 Months',
+      subtitle:
+        'Flexible zero-markup installment plans available on Bank Alfalah, Meezan Bank, MCB & HBL credit cards with free doorstep delivery.',
+      priceNote: 'QLED 4K TVs from Rs. 8,242/mo',
+      badge: '0% Bank EMI Plans',
+      image: '/src/assets/images/prod_led_tv_1795715576595.jpg',
+      ctaLabel: 'Explore EMI Plans',
+      targetViewType: 'emi-plans',
+    },
+    {
+      id: 'banner-3',
+      eyebrow: 'Summer Cooling & Inverter Deals',
+      title: 'T3 Tropical Inverter ACs & A++ Energy-Saving Fridges',
+      subtitle:
+        'Low-voltage startup units with pure copper condensers, engineered for peak summer temperatures and reliable power savings.',
+      priceNote: 'Refrigerators from Rs. 94,500',
+      badge: '2 Charsadda Branches · Open-Box COD',
+      image: '/src/assets/images/prod_air_conditioner_1795715575905.jpg',
+      ctaLabel: 'Browse Inverter ACs',
+      targetViewType: 'air-conditioners',
+    },
+  ],
+  aboutHeadline: 'Authorized Home Appliances Retailer Serving Families Since 1972',
+  aboutSummary:
+    'Operating for over 54 years from our two Charsadda branches, Shamshad Electronics supplies factory-sealed home appliances directly from authorized brand distributors. Every purchase includes a stamped manufacturer warranty card, transparent market rates, and Free Nationwide Delivery across Pakistan.',
 };
+
+// Backwards-compatible alias for static references
+export const STORE_INFO = DEFAULT_STORE_SETTINGS;
 
 export const BRANDS = [
   'Gree',
@@ -130,7 +205,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'air-conditioners',
     categoryName: 'Air Conditioners',
     brand: 'Gree',
-    modelCode: 'GS-18FITH1W',
     title: 'Gree 1.5 Ton Fairy T3 Heat & Cool DC Inverter AC',
     shortSubtitle: 'T3 Tropical Compressor · 60% Energy Saving · Wi-Fi Ready',
     description:
@@ -146,7 +220,7 @@ export const PRODUCTS: Product[] = [
     isFeatured: true,
     isBestSeller: true,
     warranty: '10 Years Compressor · 4 Years PCB · 1 Year Parts Official Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.9,
     reviewCount: 42,
     keyHighlights: [
@@ -156,9 +230,9 @@ export const PRODUCTS: Product[] = [
       'Auto Clean & Cold Plasma Air Sterilization',
     ],
     variants: [
-      { id: '1-ton', label: '1.0 Ton (Pearl White)', price: 138500, regularPrice: 152000, sku: 'GS-12FITH1W', inStock: true },
-      { id: '1-5-ton', label: '1.5 Ton (Pearl White)', price: 168900, regularPrice: 185000, sku: 'GS-18FITH1W', inStock: true },
-      { id: '2-ton', label: '2.0 Ton (Pearl White)', price: 229000, regularPrice: 249000, sku: 'GS-24FITH1W', inStock: true },
+      { id: '1-ton', label: '1.0 Ton (Pearl White)', price: 138500, regularPrice: 152000, inStock: true },
+      { id: '1-5-ton', label: '1.5 Ton (Pearl White)', price: 168900, regularPrice: 185000, inStock: true },
+      { id: '2-ton', label: '2.0 Ton (Pearl White)', price: 229000, regularPrice: 249000, inStock: true },
     ],
     specs: [
       { label: 'Cooling Capacity', value: '18,000 BTU/h (1.5 Ton)' },
@@ -191,10 +265,10 @@ export const PRODUCTS: Product[] = [
       {
         id: 'rev-2',
         author: 'Sanaullah Khan',
-        city: 'Rawalpindi',
+        city: 'Charsadda',
         rating: 5,
         date: 'Sep 29, 2026',
-        comment: 'Ampere drop settles around 3.2A once room cools down. Smooth delivery from Shamshad Electronics.',
+        comment: 'Ampere drop settles around 3.2A once room cools down. Smooth free delivery from Shamshad Electronics.',
         verified: true,
       },
     ],
@@ -205,7 +279,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'air-conditioners',
     categoryName: 'Air Conditioners',
     brand: 'Haier',
-    modelCode: 'HSU-18HFTEX',
     title: 'Haier 1.5 Ton Thunder T3 Inverter Split AC',
     shortSubtitle: 'UPS Enabled · 15m Long Air Throw · Self Clean',
     description:
@@ -217,7 +290,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isFeatured: false,
     warranty: '10 Years Compressor · 4 Years PCB Official Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.8,
     reviewCount: 29,
     keyHighlights: [
@@ -226,8 +299,8 @@ export const PRODUCTS: Product[] = [
       '15-Meter Long Distance Airflow',
     ],
     variants: [
-      { id: '1-ton', label: '1.0 Ton (Matte White)', price: 129900, regularPrice: 142000, sku: 'HSU-12HFTEX', inStock: true },
-      { id: '1-5-ton', label: '1.5 Ton (Matte White)', price: 152900, regularPrice: 169000, sku: 'HSU-18HFTEX', inStock: true },
+      { id: '1-ton', label: '1.0 Ton (Matte White)', price: 129900, regularPrice: 142000, inStock: true },
+      { id: '1-5-ton', label: '1.5 Ton (Matte White)', price: 152900, regularPrice: 169000, inStock: true },
     ],
     specs: [
       { label: 'Cooling Capacity', value: '18,200 BTU/h' },
@@ -261,7 +334,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'refrigerators',
     categoryName: 'Refrigerators & Freezers',
     brand: 'Samsung',
-    modelCode: 'RS64R5311B4',
     title: 'Samsung 655L SpaceMax Side-by-Side Digital Inverter Refrigerator',
     shortSubtitle: 'Brushed Titanium · Twin Cooling Plus · 20 Yr Compressor Warranty',
     description:
@@ -277,7 +349,7 @@ export const PRODUCTS: Product[] = [
     isFeatured: true,
     isBestSeller: true,
     warranty: '20 Years Digital Inverter Compressor · 1 Year Parts Official Warranty',
-    deliveryEstimate: '2–3 Days Insured Delivery',
+    deliveryEstimate: 'Free Nationwide Insured Delivery (2–3 Days)',
     rating: 4.9,
     reviewCount: 19,
     keyHighlights: [
@@ -287,8 +359,8 @@ export const PRODUCTS: Product[] = [
       'No-Frost Multi-Flow Air Circulation',
     ],
     variants: [
-      { id: 'titanium', label: 'Brushed Titanium (655L)', price: 389000, regularPrice: 425000, sku: 'RS64R5311B4', inStock: true },
-      { id: 'matte-black', label: 'Matte Graphite (655L)', price: 398000, regularPrice: 435000, sku: 'RS64R5311M9', inStock: true },
+      { id: 'titanium', label: 'Brushed Titanium (655L)', price: 389000, regularPrice: 425000, inStock: true },
+      { id: 'matte-black', label: 'Matte Graphite (655L)', price: 398000, regularPrice: 435000, inStock: true },
     ],
     specs: [
       { label: 'Net Capacity', value: '655 Liters (23 Cu. Ft.)' },
@@ -323,7 +395,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'refrigerators',
     categoryName: 'Refrigerators & Freezers',
     brand: 'Dawlance',
-    modelCode: '9191-WB-CHROME',
     title: 'Dawlance 9191 WB Chrome Pro Inverter Double-Door Refrigerator',
     shortSubtitle: '15 Cu. Ft. · Vitamin Fresh Light · 12 Yr Compressor Warranty',
     description:
@@ -335,7 +406,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isFeatured: true,
     warranty: '12 Years Compressor · 1 Year Parts Official Dawlance Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.8,
     reviewCount: 61,
     keyHighlights: [
@@ -344,9 +415,9 @@ export const PRODUCTS: Product[] = [
       'Nature Lock 20-Day Freshness Technology',
     ],
     variants: [
-      { id: '13-cuft', label: '13 Cu. Ft. (Hairline Silver)', price: 94500, regularPrice: 105000, sku: '9178-CHROME', inStock: true },
-      { id: '15-cuft', label: '15 Cu. Ft. (Hairline Silver)', price: 112500, regularPrice: 124000, sku: '9191-CHROME', inStock: true },
-      { id: '17-cuft', label: '17 Cu. Ft. (Dark Glass)', price: 128900, regularPrice: 141000, sku: '9199-GLASS', inStock: true },
+      { id: '13-cuft', label: '13 Cu. Ft. (Hairline Silver)', price: 94500, regularPrice: 105000, inStock: true },
+      { id: '15-cuft', label: '15 Cu. Ft. (Hairline Silver)', price: 112500, regularPrice: 124000, inStock: true },
+      { id: '17-cuft', label: '17 Cu. Ft. (Dark Glass)', price: 128900, regularPrice: 141000, inStock: true },
     ],
     specs: [
       { label: 'Capacity', value: '420 Liters / 15 Cu. Ft.' },
@@ -370,7 +441,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'led-tvs',
     categoryName: 'LED & QLED Smart TVs',
     brand: 'TCL',
-    modelCode: '55C655-QLED',
     title: 'TCL 55" C655 4K QLED Pro Google Smart TV',
     shortSubtitle: 'Dolby Vision & Atmos · ONKYO 2.1ch Speaker · 120Hz Game Accelerator',
     description:
@@ -386,7 +456,7 @@ export const PRODUCTS: Product[] = [
     isFeatured: true,
     isBestSeller: true,
     warranty: '2 Years Official TCL Pakistan Panel & Parts Warranty',
-    deliveryEstimate: '24–48 Hours Insured Courier',
+    deliveryEstimate: 'Free Insured Delivery Nationwide',
     rating: 4.9,
     reviewCount: 37,
     keyHighlights: [
@@ -396,9 +466,9 @@ export const PRODUCTS: Product[] = [
       '120Hz Game Accelerator with HDMI 2.1 ALLM',
     ],
     variants: [
-      { id: '43-inch', label: '43 Inch 4K QLED', price: 98900, regularPrice: 112000, sku: '43C655', inStock: true },
-      { id: '55-inch', label: '55 Inch 4K QLED', price: 158500, regularPrice: 179000, sku: '55C655', inStock: true },
-      { id: '65-inch', label: '65 Inch 4K QLED', price: 218000, regularPrice: 245000, sku: '65C655', inStock: true },
+      { id: '43-inch', label: '43 Inch 4K QLED', price: 98900, regularPrice: 112000, inStock: true },
+      { id: '55-inch', label: '55 Inch 4K QLED', price: 158500, regularPrice: 179000, inStock: true },
+      { id: '65-inch', label: '65 Inch 4K QLED', price: 218000, regularPrice: 245000, inStock: true },
     ],
     specs: [
       { label: 'Display Type', value: '4K UHD QLED (3840 × 2160)' },
@@ -433,7 +503,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'led-tvs',
     categoryName: 'LED & QLED Smart TVs',
     brand: 'Haier',
-    modelCode: 'H43K800UX',
     title: 'Haier 43" Bezel-Less 4K UHD Google Smart TV',
     shortSubtitle: '4K HDR10 · Built-in Chromecast · Bluetooth Voice Remote',
     description:
@@ -444,7 +513,7 @@ export const PRODUCTS: Product[] = [
     regularPrice: 84500,
     inStock: true,
     warranty: '2 Years Official Haier Pakistan Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.7,
     reviewCount: 23,
     keyHighlights: [
@@ -453,8 +522,8 @@ export const PRODUCTS: Product[] = [
       'Chromecast Built-in + Screen Mirroring',
     ],
     variants: [
-      { id: '43-inch', label: '43 Inch 4K UHD', price: 74900, regularPrice: 84500, sku: 'H43K800UX', inStock: true },
-      { id: '50-inch', label: '50 Inch 4K UHD', price: 96500, regularPrice: 109000, sku: 'H50K800UX', inStock: true },
+      { id: '43-inch', label: '43 Inch 4K UHD', price: 74900, regularPrice: 84500, inStock: true },
+      { id: '50-inch', label: '50 Inch 4K UHD', price: 96500, regularPrice: 109000, inStock: true },
     ],
     specs: [
       { label: 'Resolution', value: '3840 × 2160 (4K UHD)' },
@@ -478,7 +547,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'washing-machines',
     categoryName: 'Washing Machines',
     brand: 'Haier',
-    modelCode: 'HW90-BP14929',
     title: 'Haier 9Kg Direct Motion Front-Load Inverter Washing Machine',
     shortSubtitle: '1400 RPM · Steam Allergen Wash · 12 Yr Motor Warranty',
     description:
@@ -494,7 +562,7 @@ export const PRODUCTS: Product[] = [
     isFeatured: true,
     isBestSeller: true,
     warranty: '12 Years Direct Motion Motor · 2 Years Parts Official Warranty',
-    deliveryEstimate: '24–72 Hours Insured Delivery',
+    deliveryEstimate: 'Free Nationwide Insured Delivery',
     rating: 4.9,
     reviewCount: 31,
     keyHighlights: [
@@ -503,9 +571,9 @@ export const PRODUCTS: Product[] = [
       'Pillow Drum Fabric Care + 525mm Extra Wide Drum',
     ],
     variants: [
-      { id: '8kg', label: '8 Kg (Titanium Silver)', price: 126500, regularPrice: 139000, sku: 'HW80-BP14929', inStock: true },
-      { id: '9kg', label: '9 Kg (Titanium Silver)', price: 139500, regularPrice: 155000, sku: 'HW90-BP14929', inStock: true },
-      { id: '10kg', label: '10.5 Kg Washer + Dryer', price: 174900, regularPrice: 194000, sku: 'HWD105-B14929', inStock: true },
+      { id: '8kg', label: '8 Kg (Titanium Silver)', price: 126500, regularPrice: 139000, inStock: true },
+      { id: '9kg', label: '9 Kg (Titanium Silver)', price: 139500, regularPrice: 155000, inStock: true },
+      { id: '10kg', label: '10.5 Kg Washer + Dryer', price: 174900, regularPrice: 194000, inStock: true },
     ],
     specs: [
       { label: 'Wash Capacity', value: '9.0 Kg Front Load' },
@@ -530,7 +598,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'washing-machines',
     categoryName: 'Washing Machines',
     brand: 'Dawlance',
-    modelCode: 'DWT-260-LVS',
     title: 'Dawlance DWT-260 10Kg Fully Automatic Top-Load Washer',
     shortSubtitle: 'Zero Pressure Water Valve · Soft-Close Glass Lid · 10 Yr Motor',
     description:
@@ -541,7 +608,7 @@ export const PRODUCTS: Product[] = [
     regularPrice: 87000,
     inStock: true,
     warranty: '10 Years Motor · 1 Year Parts Official Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.7,
     reviewCount: 44,
     keyHighlights: [
@@ -550,8 +617,8 @@ export const PRODUCTS: Product[] = [
       'Air Dry & Drum Self-Clean Cycle',
     ],
     variants: [
-      { id: '9kg', label: '9 Kg (Metallic Grey)', price: 72500, regularPrice: 80000, sku: 'DWT-250-LVS', inStock: true },
-      { id: '10kg', label: '10 Kg (Metallic Grey)', price: 78500, regularPrice: 87000, sku: 'DWT-260-LVS', inStock: true },
+      { id: '9kg', label: '9 Kg (Metallic Grey)', price: 72500, regularPrice: 80000, inStock: true },
+      { id: '10kg', label: '10 Kg (Metallic Grey)', price: 78500, regularPrice: 87000, inStock: true },
     ],
     specs: [
       { label: 'Capacity', value: '10.0 Kg Top Load' },
@@ -575,7 +642,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'kitchen-appliances',
     categoryName: 'Kitchen Appliances',
     brand: 'Dawlance',
-    modelCode: 'DW-142-HZP',
     title: 'Dawlance 30L Digital Convection & Air-Fry Microwave Oven',
     shortSubtitle: 'Grill + Bake + Air Fry · Pakistani Built-in Recipes · Stainless Cavity',
     description:
@@ -587,7 +653,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isFeatured: true,
     warranty: '2 Years Official Dawlance Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.8,
     reviewCount: 38,
     keyHighlights: [
@@ -596,8 +662,8 @@ export const PRODUCTS: Product[] = [
       'Easy-Clean Stainless Steel Interior Cavity',
     ],
     variants: [
-      { id: '25l', label: '25 Liter (Solo Digital)', price: 29500, regularPrice: 33500, sku: 'DW-131-G', inStock: true },
-      { id: '30l', label: '30 Liter (Convection + Air Fry)', price: 46900, regularPrice: 53500, sku: 'DW-142-HZP', inStock: true },
+      { id: '25l', label: '25 Liter (Solo Digital)', price: 29500, regularPrice: 33500, inStock: true },
+      { id: '30l', label: '30 Liter (Convection + Air Fry)', price: 46900, regularPrice: 53500, inStock: true },
     ],
     specs: [
       { label: 'Capacity', value: '30 Liters' },
@@ -621,7 +687,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'kitchen-appliances',
     categoryName: 'Kitchen Appliances',
     brand: 'Kenwood',
-    modelCode: 'KAF-700-BK',
     title: 'Kenwood 6.5L XXL Digital Rapid Air Fryer',
     shortSubtitle: '1700W · 85% Less Oil · Non-Stick Detachable Basket',
     description:
@@ -632,7 +697,7 @@ export const PRODUCTS: Product[] = [
     regularPrice: 27500,
     inStock: true,
     warranty: '1 Year Official Kenwood Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.8,
     reviewCount: 54,
     keyHighlights: [
@@ -641,8 +706,8 @@ export const PRODUCTS: Product[] = [
       'Dishwasher-Safe Non-Stick Drawer',
     ],
     variants: [
-      { id: '4-5l', label: '4.5 Liter (Matte Black)', price: 18500, regularPrice: 21500, sku: 'KAF-450-BK', inStock: true },
-      { id: '6-5l', label: '6.5 Liter XXL (Matte Black)', price: 22900, regularPrice: 27500, sku: 'KAF-700-BK', inStock: true },
+      { id: '4-5l', label: '4.5 Liter (Matte Black)', price: 18500, regularPrice: 21500, inStock: true },
+      { id: '6-5l', label: '6.5 Liter XXL (Matte Black)', price: 22900, regularPrice: 27500, inStock: true },
     ],
     specs: [
       { label: 'Basket Capacity', value: '6.5 Liters' },
@@ -666,7 +731,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'water-dispensers',
     categoryName: 'Water Dispensers',
     brand: 'Homage',
-    modelCode: 'HWD-49322',
     title: 'Homage 3-Tap Tempered Glass Hot & Cold Water Dispenser',
     shortSubtitle: 'Food-Grade Stainless Tank · Refrigerator Cabinet · Child Lock',
     description:
@@ -678,7 +742,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isFeatured: true,
     warranty: '1 Year Compressor & Parts Official Homage Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.7,
     reviewCount: 28,
     keyHighlights: [
@@ -687,8 +751,8 @@ export const PRODUCTS: Product[] = [
       'Built-in 16L Mini Chiller Cabinet',
     ],
     variants: [
-      { id: 'top-load', label: 'Top-Load (Black Glass)', price: 31900, regularPrice: 36500, sku: 'HWD-49311', inStock: true },
-      { id: 'fridge-cab', label: 'With Mini Fridge Cabinet', price: 34500, regularPrice: 39000, sku: 'HWD-49322', inStock: true },
+      { id: 'top-load', label: 'Top-Load (Black Glass)', price: 31900, regularPrice: 36500, inStock: true },
+      { id: 'fridge-cab', label: 'With Mini Fridge Cabinet', price: 34500, regularPrice: 39000, inStock: true },
     ],
     specs: [
       { label: 'Cooling Capacity', value: '3.0 Liters/Hour (≤ 10°C)' },
@@ -712,7 +776,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'water-dispensers',
     categoryName: 'Water Dispensers',
     brand: 'Orient',
-    modelCode: 'CRYSTAL-BL-01',
     title: 'Orient Crystal Bottom-Load Inverter Water Dispenser',
     shortSubtitle: 'No Heavy Bottle Lifting · Concealed 19L Bottle Bay · Low Power',
     description:
@@ -723,7 +786,7 @@ export const PRODUCTS: Product[] = [
     regularPrice: 47500,
     inStock: true,
     warranty: '1 Year Official Orient Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.8,
     reviewCount: 16,
     keyHighlights: [
@@ -732,7 +795,7 @@ export const PRODUCTS: Product[] = [
       'Child-Safe Hot Water Lock',
     ],
     variants: [
-      { id: 'silver-black', label: 'Silver & Black Tempered Glass', price: 42900, regularPrice: 47500, sku: 'CRYSTAL-BL-01', inStock: true },
+      { id: 'silver-black', label: 'Silver & Black Tempered Glass', price: 42900, regularPrice: 47500, inStock: true },
     ],
     specs: [
       { label: 'Loading Style', value: 'Concealed Bottom Load' },
@@ -755,7 +818,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'air-coolers',
     categoryName: 'Air Coolers & Fans',
     brand: 'Super Asia',
-    modelCode: 'ECM-6500-DC',
     title: 'Super Asia ECM-6500 DC Inverter Room Air Cooler',
     shortSubtitle: '12V Solar & Battery Compatible · 2" Anti-Bacterial Honeycomb Pads',
     description:
@@ -767,7 +829,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isFeatured: true,
     warranty: '1 Year Official Super Asia Motor Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.8,
     reviewCount: 49,
     keyHighlights: [
@@ -776,8 +838,8 @@ export const PRODUCTS: Product[] = [
       '55L Large Water Tank with Ice Chamber',
     ],
     variants: [
-      { id: 'ac-only', label: 'Standard AC Motor (55L)', price: 24900, regularPrice: 28500, sku: 'ECM-6500-AC', inStock: true },
-      { id: 'dc-inverter', label: 'AC/DC Solar Inverter (55L)', price: 28900, regularPrice: 33500, sku: 'ECM-6500-DC', inStock: true },
+      { id: 'ac-only', label: 'Standard AC Motor (55L)', price: 24900, regularPrice: 28500, inStock: true },
+      { id: 'dc-inverter', label: 'AC/DC Solar Inverter (55L)', price: 28900, regularPrice: 33500, inStock: true },
     ],
     specs: [
       { label: 'Water Tank Capacity', value: '55 Liters' },
@@ -801,7 +863,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'air-coolers',
     categoryName: 'Air Coolers & Fans',
     brand: 'Kenwood',
-    modelCode: 'KAC-9500-DG',
     title: 'Kenwood KAC-9500 Digital Touch Remote Air Cooler',
     shortSubtitle: 'Remote Control · 70L Tank · Auto Swing Louvers',
     description:
@@ -812,7 +873,7 @@ export const PRODUCTS: Product[] = [
     regularPrice: 37900,
     inStock: true,
     warranty: '1 Year Official Kenwood Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.6,
     reviewCount: 21,
     keyHighlights: [
@@ -821,7 +882,7 @@ export const PRODUCTS: Product[] = [
       'Overload Thermal Motor Protection',
     ],
     variants: [
-      { id: '70l-white', label: '70 Liter (White & Charcoal)', price: 33500, regularPrice: 37900, sku: 'KAC-9500-DG', inStock: true },
+      { id: '70l-white', label: '70 Liter (White & Charcoal)', price: 33500, regularPrice: 37900, inStock: true },
     ],
     specs: [
       { label: 'Tank Capacity', value: '70 Liters' },
@@ -844,7 +905,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'home-audio',
     categoryName: 'Soundbars & Home Care',
     brand: 'Samsung',
-    modelCode: 'HW-Q600C',
     title: 'Samsung HW-Q600C 3.1.2ch Dolby Atmos Wireless Soundbar',
     shortSubtitle: '360W Output · Wireless Subwoofer · HDMI eARC & Q-Symphony',
     description:
@@ -856,7 +916,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isFeatured: true,
     warranty: '1 Year Official Samsung Pakistan Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.9,
     reviewCount: 25,
     keyHighlights: [
@@ -865,7 +925,7 @@ export const PRODUCTS: Product[] = [
       'HDMI eARC + Bluetooth Multi-Connection',
     ],
     variants: [
-      { id: '3-1-2ch', label: '3.1.2ch 360W (Matte Black)', price: 79900, regularPrice: 92000, sku: 'HW-Q600C', inStock: true },
+      { id: '3-1-2ch', label: '3.1.2ch 360W (Matte Black)', price: 79900, regularPrice: 92000, inStock: true },
     ],
     specs: [
       { label: 'Channels', value: '3.1.2 Channel (9 Speakers)' },
@@ -889,7 +949,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'home-audio',
     categoryName: 'Soundbars & Home Care',
     brand: 'Audionic',
-    modelCode: 'MEGA-350-PRO',
     title: 'Audionic Mega 350 2.1ch Cinema Soundbar & Subwoofer',
     shortSubtitle: '180W Deep Bass · Bluetooth 5.3 · Optical & AUX',
     description:
@@ -900,7 +959,7 @@ export const PRODUCTS: Product[] = [
     regularPrice: 32500,
     inStock: true,
     warranty: '1 Year Official Audionic Warranty',
-    deliveryEstimate: '24–48 Hours Nationwide Delivery',
+    deliveryEstimate: 'Free Nationwide Delivery (24–48 Hours)',
     rating: 4.6,
     reviewCount: 33,
     keyHighlights: [
@@ -909,7 +968,7 @@ export const PRODUCTS: Product[] = [
       'HDMI ARC, Optical, USB & Bluetooth 5.3',
     ],
     variants: [
-      { id: '2-1ch', label: '2.1ch Standard (Black)', price: 27900, regularPrice: 32500, sku: 'MEGA-350-PRO', inStock: true },
+      { id: '2-1ch', label: '2.1ch Standard (Black)', price: 27900, regularPrice: 32500, inStock: true },
     ],
     specs: [
       { label: 'Output Power', value: '180W Peak / 100W RMS' },
@@ -936,10 +995,10 @@ export const INITIAL_DEMO_ORDERS: Order[] = [
     estimatedDelivery: 'Nov 27, 2026',
     customer: {
       fullName: 'Hassan Raza',
-      phone: '+92 301 5550194',
+      phone: '0301-5550194',
       email: 'hassan.raza@example.com',
-      city: 'Lahore',
-      address: 'House 42-B, Gulberg III, Lahore',
+      city: 'Charsadda',
+      address: 'Main Tangi Road, Charsadda',
     },
     paymentMethod: 'cod',
     deliveryMethod: 'standard',
@@ -948,7 +1007,6 @@ export const INITIAL_DEMO_ORDERS: Order[] = [
         productId: 'gree-fairy-15-t3',
         variantId: '1-5-ton',
         variantLabel: '1.5 Ton (Pearl White)',
-        sku: 'GS-18FITH1W',
         title: 'Gree 1.5 Ton Fairy T3 Heat & Cool DC Inverter AC',
         brand: 'Gree',
         image: '/src/assets/images/prod_air_conditioner_1795715575905.jpg',
@@ -969,7 +1027,7 @@ export const INITIAL_DEMO_ORDERS: Order[] = [
     estimatedDelivery: 'Nov 28, 2026',
     customer: {
       fullName: 'Fatima Noor',
-      phone: '+92 333 5550812',
+      phone: '0333-5550812',
       email: 'fatima.noor@example.com',
       city: 'Islamabad',
       address: 'Street 18, Sector F-10/2, Islamabad',
@@ -977,13 +1035,12 @@ export const INITIAL_DEMO_ORDERS: Order[] = [
     paymentMethod: 'emi',
     emiBank: 'Meezan Bank',
     emiMonths: 12,
-    deliveryMethod: 'express',
+    deliveryMethod: 'standard',
     items: [
       {
         productId: 'tcl-c655-55-qled',
         variantId: '55-inch',
         variantLabel: '55 Inch 4K QLED',
-        sku: '55C655',
         title: 'TCL 55" C655 4K QLED Pro Google Smart TV',
         brand: 'TCL',
         image: '/src/assets/images/prod_led_tv_1795715576595.jpg',
@@ -993,20 +1050,23 @@ export const INITIAL_DEMO_ORDERS: Order[] = [
       },
     ],
     subtotal: 158500,
-    shippingFee: 1800,
+    shippingFee: 0,
     discount: 0,
-    total: 160300,
+    total: 158500,
   },
 ];
 
 export const PAKISTAN_CITIES = [
-  'Lahore',
-  'Karachi',
+  'Charsadda',
+  'Peshawar',
+  'Mardan',
+  'Nowshera',
   'Islamabad',
   'Rawalpindi',
+  'Lahore',
+  'Karachi',
   'Faisalabad',
   'Multan',
-  'Peshawar',
   'Gujranwala',
   'Sialkot',
   'Quetta',
@@ -1024,7 +1084,7 @@ export const STORE_TESTIMONIALS = [
     productPurchased: 'Gree 1.5 Ton Fairy T3 Inverter AC',
     rating: 5,
     quote:
-      'Ordered online on Monday morning and received a factory-sealed unit the very next afternoon. Warranty card was stamped and amperage dropped cleanly to 3.4A within 15 minutes.',
+      'Ordered online on Monday morning and received a factory-sealed unit the very next afternoon with free delivery. Warranty card was stamped and amperage dropped cleanly to 3.4A.',
   },
   {
     id: 'test-2',
@@ -1038,11 +1098,11 @@ export const STORE_TESTIMONIALS = [
   {
     id: 'test-3',
     name: 'Zeeshan Qureshi',
-    city: 'Karachi',
+    city: 'Charsadda',
     productPurchased: 'TCL 55" C655 4K QLED Google TV',
     rating: 5,
     quote:
-      'Shamshad Electronics matched the best market rate and gave transparent 365-day price history before buying. Genuine TCL Pakistan warranty and super secure packaging.',
+      'Visited their Charsadda showroom and ordered online too — matched the best market rate and gave transparent 365-day price history before buying. Genuine TCL Pakistan warranty.',
   },
   {
     id: 'test-4',
@@ -1056,11 +1116,11 @@ export const STORE_TESTIMONIALS = [
   {
     id: 'test-5',
     name: 'Faisal Mehmood',
-    city: 'Jhelum',
+    city: 'Peshawar',
     productPurchased: 'Dawlance 30L Air-Fry Convection Microwave',
     rating: 5,
     quote:
-      'Genuine sealed box with official Dawlance warranty. Their Cash on Delivery open-box verification gave our family complete peace of mind.',
+      'Genuine sealed box with official Dawlance warranty. Their Free Delivery across Pakistan and open-box COD verification gave our family complete peace of mind.',
   },
   {
     id: 'test-6',
@@ -1084,7 +1144,7 @@ export const STORE_FAQS = [
     id: 'faq-2',
     question: 'How does Cash on Delivery (COD) and open-box inspection work?',
     answer:
-      'For Cash on Delivery orders across Pakistan, you can verify the outer carton, factory seal, and exact model number upon courier arrival before handing over payment.',
+      'For Cash on Delivery orders across Pakistan, you can verify the outer carton, factory seal, and exact model upon courier arrival before handing over payment.',
   },
   {
     id: 'faq-3',
@@ -1094,9 +1154,9 @@ export const STORE_FAQS = [
   },
   {
     id: 'faq-4',
-    question: 'How long does nationwide delivery take and what are shipping charges?',
+    question: 'Is delivery free across all of Pakistan?',
     answer:
-      'Orders above Rs. 25,000 qualify for Free Standard Nationwide Delivery (2–4 working days). Express Next-Day dispatch is available in major cities for a flat Rs. 1,800 fee.',
+      'Yes! Shamshad Electronics offers 100% Free Nationwide Delivery across all cities in Pakistan with insured dispatch and no hidden courier charges.',
   },
   {
     id: 'faq-5',
@@ -1105,4 +1165,3 @@ export const STORE_FAQS = [
       'We provide a 7-day replacement guarantee for transit-damaged or dead-on-arrival (DOA) items, alongside full brand service center support throughout the warranty tenure.',
   },
 ];
-

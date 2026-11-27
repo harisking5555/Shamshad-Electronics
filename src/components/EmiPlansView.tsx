@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { CreditCard, Check, ArrowRight } from 'lucide-react';
-import { STORE_INFO } from '../data/catalog';
-import { ActiveView, Product } from '../types/store';
+import { ActiveView, Product, StoreSettings } from '../types/store';
 import { calculateMonthlyEMI, formatPKR } from '../utils/format';
 
 interface EmiPlansViewProps {
   products: Product[];
+  settings: StoreSettings;
   onNavigate: (view: ActiveView) => void;
 }
 
-export const EmiPlansView: React.FC<EmiPlansViewProps> = ({ products, onNavigate }) => {
+export const EmiPlansView: React.FC<EmiPlansViewProps> = ({ products, settings, onNavigate }) => {
   const [selectedProductId, setSelectedProductId] = useState(products[0]?.id || '');
   const [selectedMonths, setSelectedMonths] = useState(12);
-  const [selectedBank, setSelectedBank] = useState(STORE_INFO.partnerBanks[0].name);
+  const [selectedBank, setSelectedBank] = useState(settings.partnerBanks[0]?.name || 'Bank Alfalah');
 
   const selectedProduct = products.find((p) => p.id === selectedProductId) || products[0];
   const monthlyPayment = selectedProduct
@@ -31,7 +31,7 @@ export const EmiPlansView: React.FC<EmiPlansViewProps> = ({ products, onNavigate
             Take It Home Today. Pay Monthly at 0% Markup.
           </h1>
           <p className="text-sm sm:text-base text-[#CBD5E1] max-w-2xl leading-relaxed">
-            Upgrade your home with genuine appliances from Shamshad Electronics using your partner bank credit card across 3, 6, 9, or 12 equal monthly installments.
+            Upgrade your home with genuine appliances from {settings.name} using your partner bank credit card across 3, 6, 9, or 12 equal monthly installments.
           </p>
         </div>
 
@@ -42,7 +42,7 @@ export const EmiPlansView: React.FC<EmiPlansViewProps> = ({ products, onNavigate
           </div>
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-[#34D399]" />
-            <span>No Down Payment Required</span>
+            <span>{settings.freeDeliveryNote}</span>
           </div>
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-[#34D399]" />
@@ -57,7 +57,7 @@ export const EmiPlansView: React.FC<EmiPlansViewProps> = ({ products, onNavigate
           Partner Banks &amp; Installment Tenures
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {STORE_INFO.partnerBanks.map((bank) => (
+          {settings.partnerBanks.map((bank) => (
             <div key={bank.name} className="bg-white border border-[#E2E7EF] rounded-xl p-5">
               <div className="flex items-center justify-between mb-3">
                 <CreditCard className="w-5 h-5 text-[#0E4478]" />
@@ -110,7 +110,7 @@ export const EmiPlansView: React.FC<EmiPlansViewProps> = ({ products, onNavigate
                   onChange={(e) => setSelectedBank(e.target.value)}
                   className="w-full px-4 py-3 text-sm bg-[#F6F8FB] border border-[#E2E7EF] rounded-lg text-[#18212F]"
                 >
-                  {STORE_INFO.partnerBanks.map((b) => (
+                  {settings.partnerBanks.map((b) => (
                     <option key={b.name} value={b.name}>
                       {b.name}
                     </option>

@@ -6,14 +6,12 @@ import {
   Plus,
   Minus,
   ShoppingCart,
-  ArrowLeftRight,
   Star,
   CreditCard,
   Zap,
 } from 'lucide-react';
 import { WhatsAppIcon } from './SocialIcons';
-import { STORE_INFO } from '../data/catalog';
-import { ActiveView, Product, ProductReview, ProductVariant } from '../types/store';
+import { ActiveView, Product, ProductReview, ProductVariant, StoreSettings } from '../types/store';
 import { calculateMonthlyEMI, calculateSavingsPercent, formatPKR } from '../utils/format';
 import { ProductImage } from './ProductImage';
 import { ProductCard } from './ProductCard';
@@ -21,11 +19,10 @@ import { ProductCard } from './ProductCard';
 interface ProductDetailViewProps {
   product: Product;
   relatedProducts: Product[];
-  isCompared: boolean;
+  settings: StoreSettings;
   onNavigate: (view: ActiveView) => void;
   onAddToCart: (product: Product, variant?: ProductVariant, quantity?: number) => void;
   onBuyNow: (product: Product, variant: ProductVariant, quantity: number) => void;
-  onToggleCompare: (productId: string) => void;
   onAddReview: (productId: string, review: ProductReview) => void;
 }
 
@@ -34,23 +31,21 @@ type DetailTab = 'specs' | 'price-history' | 'warranty' | 'reviews';
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   product,
   relatedProducts,
-  isCompared,
+  settings,
   onNavigate,
   onAddToCart,
   onBuyNow,
-  onToggleCompare,
   onAddReview,
 }) => {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(product.variants[0]);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [emiBank, setEmiBank] = useState(STORE_INFO.partnerBanks[0].name);
+  const [emiBank, setEmiBank] = useState(settings.partnerBanks[0]?.name || 'Bank Alfalah');
   const [emiMonths, setEmiMonths] = useState(12);
   const [activeTab, setActiveTab] = useState<DetailTab>('specs');
 
-  // Review form state
   const [reviewName, setReviewName] = useState('');
-  const [reviewCity, setReviewCity] = useState('Lahore');
+  const [reviewCity, setReviewCity] = useState('Charsadda');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
 
@@ -63,12 +58,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
   const activePrice = selectedVariant ? selectedVariant.price : product.price;
   const activeRegularPrice = selectedVariant ? selectedVariant.regularPrice : product.regularPrice;
-  const activeSku = selectedVariant ? selectedVariant.sku : product.modelCode;
   const savings = calculateSavingsPercent(activePrice, activeRegularPrice);
   const monthlyEmi = calculateMonthlyEMI(activePrice, emiMonths);
 
-  // Price history SVG coordinates
-  const historyPoints = product.priceHistory;
+  const historyPoints = product.priceHistory.length > 0
+    ? product.priceHistory
+    : [{ month: 'Now', price: activePrice }];
   const prices = historyPoints.map((pt) => pt.price);
   const minPrice = Math.min(...prices);
   const maxPrice = Math.max(...prices);
@@ -90,7 +85,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       author: reviewName.trim(),
       city: reviewCity,
       rating: reviewRating,
-      date: 'Nov 26, 2026',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       comment: reviewComment.trim(),
       verified: true,
     });
@@ -100,12 +95,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   };
 
   const whatsappText = encodeURIComponent(
-    `Assalam-o-Alaikum Shamshad Electronics, I want to inquire about ${product.title} (SKU: ${activeSku}) listed at ${formatPKR(activePrice)}.`
+    `Assalam-o-Alaikum Shamshad Electronics, I want to inquire about ${product.title} (${selectedVariant?.label || ''}) listed at ${formatPKR(activePrice)}.`
   );
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
-      {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280] mb-6" aria-label="Breadcrumb">
         <button type="button" onClick={() => onNavigate({ type: 'home' })} className="hover:text-[#0E4478]">
           Home
@@ -122,9 +116,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         <span className="font-semibold text-[#18212F] truncate max-w-xs sm:max-w-md">{product.title}</span>
       </nav>
 
-      {/* Main Two-Column PDP Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Sticky Gallery */}
         <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
           <div className="aspect-[4/3] bg-white border border-[#E2E7EF] rounded-xl overflow-hidden relative">
             <ProductImage
@@ -156,7 +148,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           )}
 
-          {/* Key Highlights Box */}
           <div className="bg-white border border-[#E2E7EF] rounded-xl p-5">
             <h3 className="font-display font-semibold text-sm text-[#18212F] mb-3">
               Key Product Highlights
@@ -172,13 +163,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           </div>
         </div>
 
-        {/* Right Contiguous Purchase Module */}
         <div className="lg:col-span-6 bg-white border border-[#E2E7EF] rounded-xl p-6 sm:p-7 space-y-6">
-          {/* Header Meta */}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
               <span className="font-semibold uppercase tracking-wider text-[#0E4478]">
-                {product.brand} · SKU {activeSku}
+                {product.brand} · {product.categoryName}
               </span>
               <div className="flex items-center gap-1.5 text-[#374151] tabular-nums">
                 <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
@@ -193,7 +182,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             <p className="text-sm text-[#4B5563] mt-2 leading-relaxed">{product.description}</p>
           </div>
 
-          {/* Pricing Block */}
           <div className="p-4 rounded-xl bg-[#F6F8FB] border border-[#E2E7EF]">
             <div className="flex flex-wrap items-baseline gap-3">
               <span className="font-display font-bold text-3xl text-[#0E4478] tabular-nums">
@@ -205,15 +193,14 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 </span>
               )}
               <span className="text-xs font-semibold text-[#0F7A48] ml-auto">
-                {product.inStock ? 'In Stock · Ready to Ship' : 'Available on Order'}
+                {product.inStock ? 'In Stock · Free Nationwide Delivery' : 'Available on Order'}
               </span>
             </div>
             <p className="text-xs text-[#4B5563] mt-1.5">
-              Inclusive of Official Brand Warranty · Free Shipping above Rs. 25,000
+              Inclusive of Official Brand Warranty · {settings.freeDeliveryNote}
             </p>
           </div>
 
-          {/* Variant / Capacity Selector */}
           {product.variants.length > 0 && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#374151] mb-2.5">
@@ -244,7 +231,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           )}
 
-          {/* Quantity + Primary CTAs */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center border border-[#E2E7EF] rounded-lg bg-[#F6F8FB]">
@@ -286,33 +272,17 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onToggleCompare(product.id)}
-                className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg border transition-colors ${
-                  isCompared
-                    ? 'bg-[#0E4478] text-white border-[#0E4478]'
-                    : 'bg-white text-[#374151] border-[#E2E7EF] hover:border-[#0E4478]'
-                }`}
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5" />
-                <span>{isCompared ? 'Added to Compare' : 'Compare Specs'}</span>
-              </button>
-
-              <a
-                href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${whatsappText}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-lg transition-colors"
-              >
-                <WhatsAppIcon className="w-3.5 h-3.5" />
-                <span>Order via WhatsApp</span>
-              </a>
-            </div>
+            <a
+              href={`https://wa.me/${settings.whatsappNumber}?text=${whatsappText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-lg transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              <span>Order or Inquire on WhatsApp</span>
+            </a>
           </div>
 
-          {/* 0% Monthly Installment Estimator */}
           <div className="p-4 rounded-xl border border-[#E2E7EF] bg-[#F6F8FB] space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -333,7 +303,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 aria-label="Select partner bank"
                 className="px-3 py-2 text-xs font-medium bg-white border border-[#E2E7EF] rounded-lg text-[#18212F]"
               >
-                {STORE_INFO.partnerBanks.map((bank) => (
+                {settings.partnerBanks.map((bank) => (
                   <option key={bank.name} value={bank.name}>
                     {bank.name} ({bank.markup})
                   </option>
@@ -359,7 +329,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           </div>
 
-          {/* Warranty & Dispatch Summary */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E2E7EF] text-xs text-[#374151]">
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#0E4478] shrink-0 mt-0.5" />
@@ -371,7 +340,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             <div className="flex items-start gap-2.5">
               <Truck className="w-4 h-4 text-[#0E4478] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-[#18212F]">Delivery Timeline</p>
+                <p className="font-semibold text-[#18212F]">Delivery Across Pakistan</p>
                 <p className="text-[#4B5563] mt-0.5">{product.deliveryEstimate}</p>
               </div>
             </div>
@@ -379,7 +348,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         </div>
       </div>
 
-      {/* Below-the-Fold Tabbed Module (Specs / 365-Day Price History / Warranty / Reviews) */}
       <section className="mt-12 bg-white border border-[#E2E7EF] rounded-xl overflow-hidden">
         <div className="flex items-center gap-2 overflow-x-auto border-b border-[#E2E7EF] px-4 sm:px-6 pt-3">
           {(
@@ -446,7 +414,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <div className="p-4 rounded-lg bg-[#F6F8FB] border border-[#E2E7EF]">
                   <p className="text-xs text-[#4B5563]">Today&rsquo;s Showroom Price</p>
                   <p className="font-display font-bold text-lg text-[#0E4478] tabular-nums mt-0.5">
-                    {formatPKR(product.price)}
+                    {formatPKR(activePrice)}
                   </p>
                 </div>
               </div>
@@ -488,7 +456,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   Official Brand Warranty Assurance
                 </h3>
                 <p>
-                  Every unit shipped by Shamshad Electronics comes factory-sealed with an official brand warranty card and stamped invoice valid at authorized service centers nationwide ({product.warranty}).
+                  Every unit shipped by {settings.name} comes factory-sealed with an official brand warranty card and stamped invoice valid at authorized service centers nationwide ({product.warranty}).
                 </p>
               </div>
               <div>
@@ -496,7 +464,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   Open-Box Inspection &amp; 7-Day Replacement
                 </h3>
                 <p>
-                  Customers may inspect exterior packaging and model numbers upon Cash on Delivery arrival. Transit-damaged or DOA units are replaced promptly within 7 days of delivery.
+                  Customers may inspect exterior packaging and model seals upon Cash on Delivery arrival. Transit-damaged or DOA units are replaced promptly within 7 days of delivery.
                 </p>
               </div>
             </div>
@@ -557,7 +525,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   <select
                     value={reviewRating}
                     onChange={(e) => setReviewRating(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 text-sm bg-white border border-[#E2E7EF] rounded-lg"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E2E7EF] rounded-lg"
                   >
                     <option value={5}>5 Stars</option>
                     <option value={4}>4 Stars</option>
@@ -586,7 +554,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         </div>
       </section>
 
-      {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="mt-14">
           <h2 className="font-display font-bold text-2xl text-[#18212F] mb-6">
@@ -597,10 +564,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <ProductCard
                 key={item.id}
                 product={item}
-                isCompared={false}
                 onOpenProduct={(id) => onNavigate({ type: 'product', productId: id })}
                 onAddToCart={(p) => onAddToCart(p)}
-                onToggleCompare={onToggleCompare}
               />
             ))}
           </div>

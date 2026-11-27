@@ -4,16 +4,33 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { CheckCircle2 } from 'lucide-react';
-import { INITIAL_DEMO_ORDERS, PRODUCTS, STORE_INFO } from './data/catalog';
+import {
+  DEFAULT_STORE_SETTINGS,
+  INITIAL_DEMO_ORDERS,
+  PRODUCTS,
+} from './data/catalog';
 import {
   ActiveView,
   CartItem,
+  CustomerInquiry,
   Order,
   Product,
   ProductReview,
   ProductVariant,
+  StoreSettings,
 } from './types/store';
+import { ADMIN_UID, auth } from './firebase/client';
+import {
+  bootstrapFirestoreIfEmpty,
+  createOrderInFirestore,
+  submitInquiryToFirestore,
+  subscribeInquiries,
+  subscribeOrders,
+  subscribeProducts,
+  subscribeStoreSettings,
+} from './services/storeService';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
@@ -25,9 +42,9 @@ import { TrackOrderView } from './components/TrackOrderView';
 import { EmiPlansView } from './components/EmiPlansView';
 import { AboutPageView } from './components/AboutPageView';
 import { ContactPageView } from './components/ContactPageView';
+import { AdminView } from './components/AdminView';
 import { CartDrawer } from './components/CartDrawer';
 import { SearchOverlay } from './components/SearchOverlay';
-import { CompareModal } from './components/CompareModal';
 import { BuyingGuideModal, GuideType } from './components/BuyingGuideModal';
 import { WhatsAppIcon } from './components/SocialIcons';
 
@@ -36,7 +53,14 @@ const ORDERS_STORAGE_KEY = 'shamshad_electronics_orders_v1';
 
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>({ type: 'home' });
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [storeBootstrapped, setStoreBootstrapped] = useState(false);
+
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
+  const [inquiries, setInquiries] = useState<CustomerInquiry[]>([]);
+
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -45,6 +69,7 @@ export default function App() {
       return [];
     }
   });
+
   const [orders, setOrders] = useState<Order[]>(() => {
     try {
       const saved = localStorage.getItem(ORDERS_STORAGE_KEY);
@@ -54,12 +79,104 @@ export default function App() {
     }
   });
 
-  const [compareIds, setCompareIds] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
   const [activeGuide, setActiveGuide] = useState<GuideType | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Firebase Auth listener
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+    return () => unsubAuth();
+  }, []);
+
+  // Public real-time listeners (products & settings)
+  useEffect(() => {
+    let active = true;
+
+    const unsubProducts = subscribeProducts(
+      (remoteProducts) => {
+        if (!active) return;
+        if (remoteProducts.length > 0 || storeBootstrapped) {
+          setProducts(remoteProducts);
+        }
+      },
+      () => {
+        // Keep local catalog fallback if rules/network unavailable
+      }
+    );
+
+    const unsubSettings = subscribeStoreSettings(
+      (remoteSettings) => {
+        if (!active) return;
+        if (remoteSettings) {
+          setStoreBootstrapped(true);
+          setSettings({
+            ...DEFAULT_STORE_SETTINGS,
+            ...remoteSettings,
+            social: {
+              ...DEFAULT_STORE_SETTINGS.social,
+              ...(remoteSettings.social || {}),
+            },
+            bankTransferDetails: {
+              ...DEFAULT_STORE_SETTINGS.bankTransferDetails,
+              ...(remoteSettings.bankTransferDetails || {}),
+            },
+            walletDetails: {
+              ...DEFAULT_STORE_SETTINGS.walletDetails,
+              ...(remoteSettings.walletDetails || {}),
+            },
+          });
+        }
+      },
+      () => {
+        // Keep default settings if rules/network unavailable
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubProducts();
+      unsubSettings();
+    };
+  }, [storeBootstrapped]);
+
+  // Admin sign-in: bootstrap empty Firestore once + subscribe to orders & inquiries
+  useEffect(() => {
+    if (!user || user.uid !== ADMIN_UID) return;
+
+    bootstrapFirestoreIfEmpty(PRODUCTS, DEFAULT_STORE_SETTINGS, INITIAL_DEMO_ORDERS).then(() => {
+      setStoreBootstrapped(true);
+    });
+
+    const unsubOrders = subscribeOrders(
+      (remoteOrders) => {
+        if (remoteOrders.length > 0) {
+          setOrders(remoteOrders);
+        }
+      },
+      () => {
+        // ignore listener errors
+      }
+    );
+
+    const unsubInquiries = subscribeInquiries(
+      (remoteInquiries) => {
+        setInquiries(remoteInquiries);
+      },
+      () => {
+        // ignore listener errors
+      }
+    );
+
+    return () => {
+      unsubOrders();
+      unsubInquiries();
+    };
+  }, [user]);
 
   useEffect(() => {
     try {
@@ -97,7 +214,6 @@ export default function App() {
     const chosen = variant || product.variants[0];
     const variantId = chosen ? chosen.id : 'default';
     const variantLabel = chosen ? chosen.label : product.shortSubtitle;
-    const sku = chosen ? chosen.sku : product.modelCode;
     const price = chosen ? chosen.price : product.price;
     const regularPrice = chosen ? chosen.regularPrice : product.regularPrice;
 
@@ -119,7 +235,6 @@ export default function App() {
           productId: product.id,
           variantId,
           variantLabel,
-          sku,
           title: product.title,
           brand: product.brand,
           image: product.image,
@@ -162,20 +277,6 @@ export default function App() {
     );
   };
 
-  const handleToggleCompare = (productId: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(productId)) {
-        return prev.filter((id) => id !== productId);
-      }
-      if (prev.length >= 3) {
-        showToast('Maximum 3 appliances can be compared at once');
-        return prev;
-      }
-      showToast('Added to comparison list');
-      return [...prev, productId];
-    });
-  };
-
   const handleAddReview = (productId: string, review: ProductReview) => {
     setProducts((prev) =>
       prev.map((p) =>
@@ -185,14 +286,29 @@ export default function App() {
     showToast('Thank you! Your review has been published.');
   };
 
-  const handlePlaceOrder = (order: Order) => {
-    setOrders((prev) => [order, ...prev]);
+  const handlePlaceOrder = async (order: Order) => {
+    try {
+      await createOrderInFirestore(order);
+    } catch {
+      // Graceful fallback if Firestore rules aren't published yet
+    }
+    setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
     setCartItems([]);
     navigate({ type: 'order-confirmation', orderId: order.id });
+    showToast(`Order ${order.id} placed successfully!`);
+  };
+
+  const handleSubmitInquiry = async (inquiry: CustomerInquiry) => {
+    try {
+      await submitInquiryToFirestore(inquiry);
+    } catch {
+      // Graceful fallback in local session if Firestore rules aren't published yet
+    }
+    setInquiries((prev) => [inquiry, ...prev]);
+    showToast('Inquiry submitted! Our team will contact you shortly.');
   };
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const comparedProducts = products.filter((p) => compareIds.includes(p.id));
 
   const renderView = () => {
     switch (activeView.type) {
@@ -200,11 +316,11 @@ export default function App() {
         return (
           <HomeView
             products={products}
-            compareIds={compareIds}
+            settings={settings}
             onNavigate={navigate}
             onAddToCart={(p) => handleAddToCart(p)}
-            onToggleCompare={handleToggleCompare}
             onOpenGuide={(guide) => setActiveGuide(guide)}
+            onSubmitInquiry={handleSubmitInquiry}
           />
         );
       case 'catalog':
@@ -214,15 +330,27 @@ export default function App() {
             initialCategory={activeView.categoryId}
             initialBrand={activeView.brand}
             initialQuery={activeView.query}
-            compareIds={compareIds}
             onNavigate={navigate}
             onAddToCart={(p) => handleAddToCart(p)}
-            onToggleCompare={handleToggleCompare}
           />
         );
       case 'product': {
         const product =
           products.find((p) => p.id === activeView.productId) || products[0];
+        if (!product) {
+          return (
+            <div className="max-w-[1280px] mx-auto px-4 py-12 text-center">
+              <p className="text-sm text-[#4B5563] mb-4">No product selected.</p>
+              <button
+                type="button"
+                onClick={() => navigate({ type: 'catalog' })}
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#0E4478] rounded-lg"
+              >
+                Browse Catalog
+              </button>
+            </div>
+          );
+        }
         const related = products
           .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
           .slice(0, 4);
@@ -230,11 +358,10 @@ export default function App() {
           <ProductDetailView
             product={product}
             relatedProducts={related}
-            isCompared={compareIds.includes(product.id)}
+            settings={settings}
             onNavigate={navigate}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
-            onToggleCompare={handleToggleCompare}
             onAddReview={handleAddReview}
           />
         );
@@ -243,6 +370,7 @@ export default function App() {
         return (
           <CheckoutView
             items={cartItems}
+            settings={settings}
             onNavigate={navigate}
             onPlaceOrder={handlePlaceOrder}
           />
@@ -259,11 +387,36 @@ export default function App() {
           />
         );
       case 'emi-plans':
-        return <EmiPlansView products={products} onNavigate={navigate} />;
+        return (
+          <EmiPlansView
+            products={products}
+            settings={settings}
+            onNavigate={navigate}
+          />
+        );
       case 'about':
-        return <AboutPageView onNavigate={navigate} />;
+        return <AboutPageView settings={settings} onNavigate={navigate} />;
       case 'contact':
-        return <ContactPageView onNavigate={navigate} />;
+        return (
+          <ContactPageView
+            settings={settings}
+            onNavigate={navigate}
+            onSubmitInquiry={handleSubmitInquiry}
+          />
+        );
+      case 'admin':
+        return (
+          <AdminView
+            user={user}
+            authLoading={authLoading}
+            products={products}
+            settings={settings}
+            orders={orders}
+            inquiries={inquiries}
+            onExitAdmin={() => navigate({ type: 'home' })}
+            onShowToast={showToast}
+          />
+        );
       default:
         return null;
     }
@@ -273,21 +426,21 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F3F5F8] text-[#18212F] overflow-x-hidden">
       <Header
         activeView={activeView}
+        settings={settings}
         cartCount={totalCartCount}
-        compareCount={compareIds.length}
         onNavigate={navigate}
         onOpenCart={() => setCartOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenCompare={() => setCompareOpen(true)}
       />
 
       <main className="flex-1">{renderView()}</main>
 
-      <Footer onNavigate={navigate} />
+      <Footer settings={settings} onNavigate={navigate} />
 
       <CartDrawer
         isOpen={cartOpen}
         items={cartItems}
+        freeDeliveryNote={settings.freeDeliveryNote}
         onClose={() => setCartOpen(false)}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveCartItem}
@@ -304,32 +457,24 @@ export default function App() {
         onSubmitSearch={(query) => navigate({ type: 'catalog', query })}
       />
 
-      <CompareModal
-        isOpen={compareOpen}
-        products={comparedProducts}
-        onClose={() => setCompareOpen(false)}
-        onRemove={(id) => setCompareIds((prev) => prev.filter((item) => item !== id))}
-        onOpenProduct={(productId) => navigate({ type: 'product', productId })}
-        onAddToCart={(p) => handleAddToCart(p)}
-      />
-
       <BuyingGuideModal
         guideType={activeGuide}
         onClose={() => setActiveGuide(null)}
         onShopCategory={(categoryId) => navigate({ type: 'catalog', categoryId })}
       />
 
-      {/* Fixed Floating WhatsApp Button (Icon + Text) */}
+      {/* Compact Circular Fixed WhatsApp Button (Icon Only) */}
       <a
-        href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
-          'Assalam-o-Alaikum Shamshad Electronics, I would like to inquire about appliances.'
+        href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(
+          `Assalam-o-Alaikum ${settings.name}, I would like to inquire about appliances.`
         )}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-[#0F7A48] hover:bg-[#0B5E37] text-white text-xs sm:text-sm font-semibold shadow-lg transition-colors"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full bg-[#0F7A48] hover:bg-[#0B5E37] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105"
       >
-        <WhatsAppIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-        <span>WhatsApp</span>
+        <WhatsAppIcon className="w-6 h-6" />
       </a>
 
       {toastMessage && (

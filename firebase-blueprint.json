@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "An electronics or home appliance product sold on Shamshad Electronics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160 },
+        "categoryId": {
+          "type": "string",
+          "enum": [
+            "air-conditioners",
+            "refrigerators",
+            "led-tvs",
+            "washing-machines",
+            "kitchen-appliances",
+            "water-dispensers",
+            "air-coolers",
+            "home-audio"
+          ]
+        },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "brand": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 180 },
+        "shortSubtitle": { "type": "string", "maxLength": 220 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "image": { "type": "string", "maxLength": 600 },
+        "gallery": { "type": "array", "description": "Up to 8 product image URLs" },
+        "price": { "type": "number" },
+        "regularPrice": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "warranty": { "type": "string", "maxLength": 200 },
+        "deliveryEstimate": { "type": "string", "maxLength": 160 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "keyHighlights": { "type": "array" },
+        "variants": { "type": "array" },
+        "specs": { "type": "array" },
+        "priceHistory": { "type": "array" },
+        "reviews": { "type": "array" }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "categoryName",
+        "brand",
+        "title",
+        "image",
+        "price",
+        "regularPrice",
+        "inStock"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global storefront configuration including contact details, both branch addresses, social links, and bank/wallet accounts",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 80 },
+        "logoUrl": { "type": "string", "maxLength": 600 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "hours": { "type": "string", "maxLength": 120 },
+        "freeDeliveryNote": { "type": "string", "maxLength": 200 },
+        "branches": { "type": "array" },
+        "social": { "type": "object" },
+        "bankTransferDetails": { "type": "object" },
+        "walletDetails": { "type": "object" },
+        "promoCode": { "type": "string", "maxLength": 40 },
+        "promoPercent": { "type": "number" }
+      },
+      "required": ["name", "phone", "whatsappNumber", "email", "branches", "social", "bankTransferDetails", "walletDetails"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order placed on Shamshad Electronics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Confirmed", "Quality Check", "Dispatched", "Delivered"] },
+        "estimatedDelivery": { "type": "string", "maxLength": 120 },
+        "customer": { "type": "object" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "emi", "bank-transfer", "easypaisa-jazzcash"] },
+        "deliveryMethod": { "type": "string", "enum": ["standard", "express"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "shippingFee": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" }
+      },
+      "required": ["id", "createdAt", "status", "customer", "paymentMethod", "deliveryMethod", "items", "subtotal", "shippingFee", "total"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer contact message submitted from storefront",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "name", "phone", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable appliance catalog managed by store administrators"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront configuration document (settings/store) managed by store administrators"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders created during checkout and managed by store administrators"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer inquiries submitted via Contact Us forms and read by administrators"
+    }
+  }
+}

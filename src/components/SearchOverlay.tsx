@@ -42,8 +42,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           (p) =>
             p.title.toLowerCase().includes(trimmed) ||
             p.brand.toLowerCase().includes(trimmed) ||
-            p.categoryName.toLowerCase().includes(trimmed) ||
-            p.modelCode.toLowerCase().includes(trimmed)
+            p.categoryName.toLowerCase().includes(trimmed)
         )
         .slice(0, 6)
     : [];
@@ -67,7 +66,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by appliance, brand, or model code (e.g. Gree, 4K QLED, Samsung)..."
+            placeholder="Search by appliance, brand, or category (e.g. Gree, 4K QLED, Samsung)..."
             className="flex-1 text-sm sm:text-base text-[#18212F] placeholder:text-[#6B7280] focus:outline-none"
           />
           {query && (
@@ -83,9 +82,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="p-1.5 text-[#4B5563] hover:bg-[#F6F8FB] rounded-lg"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#4B5563] hover:bg-[#F6F8FB] rounded-lg"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
+            <span>Close</span>
           </button>
         </form>
 
@@ -134,7 +134,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                   }}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7] hover:underline"
                 >
-                  View all results <ArrowRight className="w-3.5 h-3.5" />
+                  <span>View all results</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
               {matches.map((p) => (

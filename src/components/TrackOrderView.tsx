@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, CheckCircle2, PackageCheck, Truck, Home } from 'lucide-react';
 import { Order } from '../types/store';
 import { formatPKR } from '../utils/format';
+import { fetchOrderByIdFromFirestore } from '../services/storeService';
 
 interface TrackOrderViewProps {
   orders: Order[];
@@ -13,21 +14,41 @@ const STEPS: Order['status'][] = ['Confirmed', 'Quality Check', 'Dispatched', 'D
 export const TrackOrderView: React.FC<TrackOrderViewProps> = ({ orders, initialOrderId }) => {
   const [queryId, setQueryId] = useState(initialOrderId || orders[0]?.id || 'SE-1972-1042');
   const [activeOrderId, setActiveOrderId] = useState(initialOrderId || orders[0]?.id || 'SE-1972-1042');
+  const [remoteOrder, setRemoteOrder] = useState<Order | null>(null);
+  const [searchingRemote, setSearchingRemote] = useState(false);
 
   React.useEffect(() => {
     if (initialOrderId) {
       setQueryId(initialOrderId);
       setActiveOrderId(initialOrderId);
+      setRemoteOrder(null);
     }
   }, [initialOrderId]);
 
-  const matchedOrder = orders.find(
+  const localMatch = orders.find(
     (o) => o.id.toLowerCase() === activeOrderId.trim().toLowerCase()
   );
+  const matchedOrder =
+    localMatch ||
+    (remoteOrder && remoteOrder.id.toLowerCase() === activeOrderId.trim().toLowerCase()
+      ? remoteOrder
+      : undefined);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setActiveOrderId(queryId.trim());
+    const cleaned = queryId.trim();
+    if (!cleaned) return;
+    setActiveOrderId(cleaned);
+    const existsLocally = orders.some((o) => o.id.toLowerCase() === cleaned.toLowerCase());
+    if (!existsLocally) {
+      setSearchingRemote(true);
+      try {
+        const fetched = await fetchOrderByIdFromFirestore(cleaned);
+        setRemoteOrder(fetched);
+      } finally {
+        setSearchingRemote(false);
+      }
+    }
   };
 
   const currentStepIndex = matchedOrder ? STEPS.indexOf(matchedOrder.status) : -1;
@@ -58,9 +79,10 @@ export const TrackOrderView: React.FC<TrackOrderViewProps> = ({ orders, initialO
           </div>
           <button
             type="submit"
-            className="px-6 py-3 text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors whitespace-nowrap"
+            disabled={searchingRemote}
+            className="px-6 py-3 text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
           >
-            Check Status
+            {searchingRemote ? 'Searching...' : 'Check Status'}
           </button>
         </form>
 
@@ -91,24 +113,48 @@ export const TrackOrderView: React.FC<TrackOrderViewProps> = ({ orders, initialO
         <div className="bg-white border border-[#E2E7EF] rounded-xl p-6 sm:p-8 space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E2E7EF]">
             <div>
-              <p className="text-xs text-[#4B5563]">Order #{matchedOrder.id} · Placed {matchedOrder.createdAt}</p>
+              <p className="text-xs text-[#4B5563]">
+                Order #{matchedOrder.id} · Placed {matchedOrder.createdAt}
+              </p>
               <h2 className="font-display font-bold text-xl text-[#0E4478] mt-1">
                 Status: {matchedOrder.status}
               </h2>
             </div>
             <div className="text-left sm:text-right">
               <p className="text-xs text-[#4B5563]">Estimated Delivery</p>
-              <p className="font-semibold text-sm text-[#18212F]">{matchedOrder.estimatedDelivery}</p>
+              <p className="font-semibold text-sm text-[#18212F]">
+                {matchedOrder.estimatedDelivery}
+              </p>
             </div>
           </div>
 
           {/* 4-Step Progress Timeline */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             {[
-              { status: 'Confirmed', title: 'Order Confirmed', desc: 'Invoice & stock allocated', icon: CheckCircle2 },
-              { status: 'Quality Check', title: 'Seal & Warranty Check', desc: 'Factory seal & card verified', icon: PackageCheck },
-              { status: 'Dispatched', title: 'Dispatched', desc: `In transit to ${matchedOrder.customer.city}`, icon: Truck },
-              { status: 'Delivered', title: 'Delivered', desc: 'Handed over at doorstep', icon: Home },
+              {
+                status: 'Confirmed',
+                title: 'Order Confirmed',
+                desc: 'Invoice & stock allocated',
+                icon: CheckCircle2,
+              },
+              {
+                status: 'Quality Check',
+                title: 'Seal & Warranty Check',
+                desc: 'Factory seal & card verified',
+                icon: PackageCheck,
+              },
+              {
+                status: 'Dispatched',
+                title: 'Dispatched',
+                desc: `In transit to ${matchedOrder.customer.city}`,
+                icon: Truck,
+              },
+              {
+                status: 'Delivered',
+                title: 'Delivered',
+                desc: 'Handed over at doorstep',
+                icon: Home,
+              },
             ].map((step, idx) => {
               const Icon = step.icon;
               const isCompleted = idx <= currentStepIndex;
@@ -122,7 +168,9 @@ export const TrackOrderView: React.FC<TrackOrderViewProps> = ({ orders, initialO
                   }`}
                 >
                   <Icon
-                    className={`w-5 h-5 mb-2 ${isCompleted ? 'text-[#0F7A48]' : 'text-[#6B7280]'}`}
+                    className={`w-5 h-5 mb-2 ${
+                      isCompleted ? 'text-[#0F7A48]' : 'text-[#6B7280]'
+                    }`}
                   />
                   <p className="font-display font-semibold text-sm text-[#18212F]">{step.title}</p>
                   <p className="text-xs text-[#4B5563] mt-0.5">{step.desc}</p>
@@ -135,7 +183,10 @@ export const TrackOrderView: React.FC<TrackOrderViewProps> = ({ orders, initialO
           <div className="pt-4 border-t border-[#E2E7EF] space-y-2">
             <h3 className="font-display font-semibold text-sm text-[#18212F]">Items in Shipment</h3>
             {matchedOrder.items.map((item) => (
-              <div key={`${item.productId}-${item.variantId}`} className="flex justify-between text-sm text-[#374151]">
+              <div
+                key={`${item.productId}-${item.variantId}`}
+                className="flex justify-between text-sm text-[#374151]"
+              >
                 <span>
                   {item.title} ({item.variantLabel}) × {item.quantity}
                 </span>

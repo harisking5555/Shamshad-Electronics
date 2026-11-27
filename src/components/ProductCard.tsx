@@ -1,23 +1,19 @@
 import React from 'react';
-import { ArrowLeftRight, ShoppingCart, Star, ShieldCheck } from 'lucide-react';
+import { ShoppingCart, Star, ShieldCheck, ArrowRight } from 'lucide-react';
 import { Product } from '../types/store';
 import { calculateMonthlyEMI, calculateSavingsPercent, formatPKR } from '../utils/format';
 import { ProductImage } from './ProductImage';
 
 interface ProductCardProps {
   product: Product;
-  isCompared: boolean;
   onOpenProduct: (productId: string) => void;
   onAddToCart: (product: Product) => void;
-  onToggleCompare: (productId: string) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
-  isCompared,
   onOpenProduct,
   onAddToCart,
-  onToggleCompare,
 }) => {
   const savings = calculateSavingsPercent(product.price, product.regularPrice);
   const monthlyEmi = calculateMonthlyEMI(product.price, 12);
@@ -44,11 +40,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Content Block */}
       <div className="p-2.5 sm:p-4 lg:p-5 flex-1 flex flex-col">
         <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs text-[#4B5563] mb-1">
-          <div className="flex items-center gap-1 uppercase tracking-wider font-semibold text-[#0E4478] truncate">
-            <span>{product.brand}</span>
-            <span aria-hidden="true" className="hidden sm:inline text-[#9CA3AF]">·</span>
-            <span className="hidden sm:inline text-[#6B7280] font-medium">{product.modelCode}</span>
-          </div>
+          <span className="uppercase tracking-wider font-semibold text-[#0E4478] truncate">
+            {product.brand}
+          </span>
           <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 tabular-nums text-[#374151]">
             <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
             <span className="font-semibold">{product.rating.toFixed(1)}</span>
@@ -58,14 +52,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={() => onOpenProduct(product.id)}
-          className="text-left font-display font-semibold text-xs sm:text-[15px] leading-snug text-[#18212F] hover:text-[#0E4478] transition-colors line-clamp-2 mb-1"
+          className="text-left font-display font-semibold text-xs sm:text-[15px] leading-snug text-[#18212F] hover:text-[#0E4478] transition-colors line-clamp-2 mb-2"
         >
           {product.title}
         </button>
-
-        <p className="hidden sm:block text-xs text-[#6B7280] line-clamp-1 mb-3">
-          {product.shortSubtitle}
-        </p>
 
         <div className="mt-auto pt-2 sm:pt-3 border-t border-[#F0F3F7]">
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
@@ -84,11 +74,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </span>
             <span className="hidden sm:inline-flex items-center gap-1 text-[#4B5563] shrink-0">
               <ShieldCheck className="w-3.5 h-3.5 text-[#0369A1]" />
-              <span>{product.inStock ? 'In Stock' : 'Pre-Order'}</span>
+              <span>{product.inStock ? 'Free Delivery' : 'Pre-Order'}</span>
             </span>
           </div>
 
-          {/* Actions: Every Icon Paired with Clear Text */}
+          {/* Actions: Add to Cart + View Details (No Compare, No SKU) */}
           <div className="mt-2.5 sm:mt-3.5 flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
@@ -101,15 +91,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onToggleCompare(product.id)}
-              className={`px-2 sm:px-3 py-2 sm:py-2.5 text-[11px] sm:text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1 ${
-                isCompared
-                  ? 'bg-[#0E4478] text-white border-[#0E4478]'
-                  : 'bg-white text-[#374151] border-[#DCE2EA] hover:border-[#0E4478] hover:text-[#0E4478]'
-              }`}
+              onClick={() => onOpenProduct(product.id)}
+              className="px-2 sm:px-3 py-2 sm:py-2.5 text-[11px] sm:text-xs font-medium rounded-lg border bg-white text-[#0E4478] border-[#DCE2EA] hover:border-[#0E4478] transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1"
             >
-              <ArrowLeftRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-              <span>{isCompared ? 'Added' : 'Compare'}</span>
+              <span>Details</span>
+              <ArrowRight className="w-3 h-3 shrink-0" />
             </button>
           </div>
         </div>

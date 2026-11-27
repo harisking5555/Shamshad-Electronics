@@ -4,16 +4,15 @@ import { BRANDS, CATEGORIES } from '../data/catalog';
 import { ActiveView, CategoryId, Product } from '../types/store';
 import { formatPKR } from '../utils/format';
 import { ProductCard } from './ProductCard';
+import { CategoryIcon } from './SocialIcons';
 
 interface CatalogViewProps {
   products: Product[];
   initialCategory?: CategoryId;
   initialBrand?: string;
   initialQuery?: string;
-  compareIds: string[];
   onNavigate: (view: ActiveView) => void;
   onAddToCart: (product: Product) => void;
-  onToggleCompare: (productId: string) => void;
 }
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
@@ -23,11 +22,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   initialCategory,
   initialBrand,
   initialQuery,
-  compareIds,
   onNavigate,
   onAddToCart,
-  onToggleCompare,
 }) => {
+  const priceCeiling = useMemo(() => {
+    const highest = products.reduce((max, p) => Math.max(max, p.price), 500000);
+    return Math.ceil(highest / 50000) * 50000;
+  }, [products]);
+
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>(
     initialCategory || 'all'
   );
@@ -35,12 +37,15 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     initialBrand ? [initialBrand] : []
   );
   const [searchQuery, setSearchQuery] = useState(initialQuery || '');
-  const [maxPrice, setMaxPrice] = useState<number>(450000);
+  const [maxPrice, setMaxPrice] = useState<number>(priceCeiling);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Sync when navigation props change
+  React.useEffect(() => {
+    setMaxPrice((prev) => (prev < priceCeiling && prev === 500000 ? priceCeiling : Math.min(prev, priceCeiling)));
+  }, [priceCeiling]);
+
   React.useEffect(() => {
     setSelectedCategory(initialCategory || 'all');
   }, [initialCategory]);
@@ -63,7 +68,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     setSelectedCategory('all');
     setSelectedBrands([]);
     setSearchQuery('');
-    setMaxPrice(450000);
+    setMaxPrice(priceCeiling);
     setInStockOnly(false);
     setSortBy('featured');
   };
@@ -80,7 +85,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         !(
           p.title.toLowerCase().includes(q) ||
           p.brand.toLowerCase().includes(q) ||
-          p.modelCode.toLowerCase().includes(q) ||
           p.categoryName.toLowerCase().includes(q)
         )
       ) {
@@ -99,20 +103,23 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   const FilterPanel = (
     <div className="space-y-6">
-      {/* Categories */}
       <div>
         <h3 className="font-display font-semibold text-sm text-[#18212F] mb-3">Categories</h3>
         <div className="space-y-1">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+            className={`w-full flex items-center justify-between text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
               selectedCategory === 'all'
                 ? 'bg-[#0E4478] text-white font-semibold'
                 : 'text-[#374151] hover:bg-[#F6F8FB]'
             }`}
           >
-            All Categories ({products.length})
+            <span className="inline-flex items-center gap-2">
+              <CategoryIcon categoryId="all" className="w-3.5 h-3.5 shrink-0" />
+              <span>All Categories</span>
+            </span>
+            <span className="tabular-nums opacity-75">{products.length}</span>
           </button>
           {CATEGORIES.map((cat) => {
             const count = products.filter((p) => p.categoryId === cat.id).length;
@@ -127,8 +134,11 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                     : 'text-[#374151] hover:bg-[#F6F8FB]'
                 }`}
               >
-                <span className="truncate">{cat.name}</span>
-                <span className="tabular-nums opacity-75">{count}</span>
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <CategoryIcon categoryId={cat.id} className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{cat.name}</span>
+                </span>
+                <span className="tabular-nums opacity-75 shrink-0 ml-2">{count}</span>
               </button>
             );
           })}
@@ -137,7 +147,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
       <div className="border-t border-[#E2E7EF]" />
 
-      {/* Brands */}
       <div>
         <h3 className="font-display font-semibold text-sm text-[#18212F] mb-3">Brands</h3>
         <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -157,7 +166,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
       <div className="border-t border-[#E2E7EF]" />
 
-      {/* Max Price */}
       <div>
         <div className="flex items-center justify-between text-xs font-semibold mb-2">
           <span className="text-[#18212F]">Max Price</span>
@@ -166,7 +174,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         <input
           type="range"
           min={20000}
-          max={450000}
+          max={priceCeiling}
           step={10000}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -176,7 +184,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
       <div className="border-t border-[#E2E7EF]" />
 
-      {/* Stock Filter */}
       <label className="flex items-center gap-2.5 text-xs font-medium text-[#374151] cursor-pointer">
         <input
           type="checkbox"
@@ -199,7 +206,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
-      {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-[#6B7280] mb-4" aria-label="Breadcrumb">
         <button
           type="button"
@@ -214,32 +220,63 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </span>
       </nav>
 
-      {/* Catalog Banner Header */}
-      <div className="bg-white border border-[#E2E7EF] rounded-xl p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2E7EF] rounded-xl p-5 sm:p-6 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#18212F]">
+          <h1 className="font-display font-bold text-xl sm:text-3xl text-[#18212F]">
             {activeCategoryObj ? activeCategoryObj.name : 'All Electronics & Home Appliances'}
           </h1>
-          <p className="text-sm text-[#4B5563] mt-1">
+          <p className="text-xs sm:text-sm text-[#4B5563] mt-1">
             {activeCategoryObj
               ? activeCategoryObj.description
-              : 'Browse official brand warranty models with transparent PKR pricing and 0% EMI.'}
+              : 'Browse official brand warranty models with transparent PKR pricing, 0% EMI, and Free Delivery across Pakistan.'}
           </p>
         </div>
-        <div className="text-sm font-semibold text-[#0E4478] tabular-nums shrink-0">
+        <div className="text-xs sm:text-sm font-semibold text-[#0E4478] tabular-nums shrink-0">
           Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'Model' : 'Models'}
         </div>
       </div>
 
+      {/* Quick Category Pill Strip (Mobile & Desktop 1-Tap Switching) */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('all')}
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            selectedCategory === 'all'
+              ? 'bg-[#0E4478] text-white'
+              : 'bg-white text-[#374151] border border-[#DCE2EA] hover:border-[#0E4478]'
+          }`}
+        >
+          <CategoryIcon categoryId="all" className="w-3.5 h-3.5" />
+          <span>All ({products.length})</span>
+        </button>
+        {CATEGORIES.map((cat) => {
+          const count = products.filter((p) => p.categoryId === cat.id).length;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                selectedCategory === cat.id
+                  ? 'bg-[#0E4478] text-white'
+                  : 'bg-white text-[#374151] border border-[#DCE2EA] hover:border-[#0E4478]'
+              }`}
+            >
+              <CategoryIcon categoryId={cat.id} className="w-3.5 h-3.5" />
+              <span>{cat.shortName}</span>
+              <span className="opacity-75 tabular-nums">({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:col-span-3 bg-white border border-[#E2E7EF] rounded-xl p-5 sticky top-24">
           {FilterPanel}
         </aside>
 
-        {/* Main Content */}
         <div className="lg:col-span-9 space-y-6">
-          {/* Toolbar */}
           <div className="bg-white border border-[#E2E7EF] rounded-xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-1">
               <button
@@ -248,7 +285,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#18212F] bg-[#F6F8FB] border border-[#E2E7EF] rounded-lg"
               >
                 <SlidersHorizontal className="w-4 h-4 text-[#0E4478]" />
-                Filters
+                <span>Filters</span>
               </button>
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -256,7 +293,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter results by model or keyword..."
+                  placeholder="Filter results by appliance or keyword..."
                   className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-[#F6F8FB] border border-[#E2E7EF] rounded-lg focus:outline-none focus:border-[#0E4478]"
                 />
               </div>
@@ -280,7 +317,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             </div>
           </div>
 
-          {/* Product Grid */}
           {filteredProducts.length === 0 ? (
             <div className="bg-white border border-[#E2E7EF] rounded-xl p-12 text-center">
               <h2 className="font-display font-semibold text-lg text-[#18212F] mb-2">
@@ -303,10 +339,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 <ProductCard
                   key={product.id}
                   product={product}
-                  isCompared={compareIds.includes(product.id)}
                   onOpenProduct={(id) => onNavigate({ type: 'product', productId: id })}
                   onAddToCart={onAddToCart}
-                  onToggleCompare={onToggleCompare}
                 />
               ))}
             </div>
@@ -314,7 +348,6 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </div>
       </div>
 
-      {/* Mobile Filters Drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-[#092E54]/45" onClick={() => setMobileFiltersOpen(false)} />
@@ -324,9 +357,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 text-[#4B5563] rounded-lg"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#4B5563] rounded-lg"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
+                <span>Close</span>
               </button>
             </div>
             {FilterPanel}

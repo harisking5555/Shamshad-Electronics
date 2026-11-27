@@ -23,7 +23,6 @@ export interface ProductVariant {
   label: string;
   price: number;
   regularPrice: number;
-  sku: string;
   inStock: boolean;
 }
 
@@ -53,7 +52,6 @@ export interface Product {
   categoryId: CategoryId;
   categoryName: string;
   brand: string;
-  modelCode: string;
   title: string;
   shortSubtitle: string;
   description: string;
@@ -79,7 +77,6 @@ export interface CartItem {
   productId: string;
   variantId: string;
   variantLabel: string;
-  sku: string;
   title: string;
   brand: string;
   image: string;
@@ -88,7 +85,7 @@ export interface CartItem {
   quantity: number;
 }
 
-export type PaymentMethod = 'cod' | 'emi' | 'bank-transfer';
+export type PaymentMethod = 'cod' | 'emi' | 'bank-transfer' | 'easypaisa-jazzcash';
 
 export interface OrderCustomer {
   fullName: string;
@@ -116,6 +113,80 @@ export interface Order {
   total: number;
 }
 
+export interface BranchAddress {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  phone: string;
+}
+
+export interface HeroSlide {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  priceNote: string;
+  badge: string;
+  image: string;
+  ctaLabel: string;
+  targetViewType: 'catalog' | 'emi-plans' | 'air-conditioners';
+}
+
+export interface StoreSettings {
+  name: string;
+  shortName: string;
+  foundedYear: number;
+  tagline: string;
+  logoUrl: string;
+  heroImage: string;
+  phone: string;
+  whatsappNumber: string;
+  email: string;
+  hours: string;
+  freeDeliveryNote: string;
+  freeDeliveryThreshold: number;
+  standardShippingFee: number;
+  expressShippingFee: number;
+  promoCode: string;
+  promoPercent: number;
+  branches: BranchAddress[];
+  social: {
+    facebook: string;
+    instagram: string;
+    tiktok: string;
+  };
+  bankTransferDetails: {
+    bankName: string;
+    branchName: string;
+    accountTitle: string;
+    iban: string;
+  };
+  walletDetails: {
+    accountTitle: string;
+    number: string;
+    services: string;
+  };
+  partnerBanks: {
+    name: string;
+    plans: number[];
+    markup: string;
+  }[];
+  marqueeItems: string[];
+  heroSlides: HeroSlide[];
+  aboutHeadline: string;
+  aboutSummary: string;
+}
+
+export interface CustomerInquiry {
+  id: string;
+  name: string;
+  phone: string;
+  subject?: string;
+  message: string;
+  createdAt: string;
+}
+
 export interface TestimonialItem {
   id: string;
   name: string;
@@ -140,4 +211,5 @@ export type ActiveView =
   | { type: 'track-order'; initialOrderId?: string }
   | { type: 'emi-plans' }
   | { type: 'about' }
-  | { type: 'contact' };
+  | { type: 'contact' }
+  | { type: 'admin' };
