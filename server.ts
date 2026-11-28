@@ -55,7 +55,11 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json({ limit: '15mb' }));
+  app.use(express.json({ limit: '32mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
 
   // Authenticated Admin ImgBB Upload Proxy
   app.post('/api/upload-image', async (req, res) => {
@@ -73,10 +77,10 @@ async function startServer() {
         return;
       }
 
-      const imgbbKey = process.env.IMGBB_API_KEY;
+      const imgbbKey = (process.env.IMGBB_API_KEY || process.env.VITE_IMGBB_API_KEY || '').trim();
       if (!imgbbKey) {
         res.status(503).json({
-          error: 'Image upload service is temporarily unavailable. Please paste an image URL directly.',
+          error: 'Image upload service is temporarily unavailable.',
         });
         return;
       }
@@ -87,44 +91,62 @@ async function startServer() {
         return;
       }
 
-      // Strip data URI prefix if present
+      const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+      const mimeType = mimeMatch?.[1] || 'image/jpeg';
+      const ext = mimeType.split('/')[1]?.replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
       const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
-      if (cleanBase64.length > 14_000_000) {
-        res.status(400).json({ error: 'Image size exceeds 10 MB limit.' });
+
+      if (cleanBase64.length > 28_000_000) {
+        res.status(400).json({ error: 'Image size exceeds 20 MB limit.' });
         return;
       }
 
       const safeName =
-        typeof name === 'string'
+        typeof name === 'string' && name.trim()
           ? name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)
           : `shamshad_${Date.now()}`;
 
-      const form = new URLSearchParams();
-      form.append('key', imgbbKey);
-      form.append('image', cleanBase64);
-      form.append('name', safeName);
+      const buffer = Buffer.from(cleanBase64, 'base64');
+      const formData = new FormData();
+      formData.append('image', new Blob([buffer], { type: mimeType }), `${safeName}.${ext}`);
+      formData.append('name', safeName);
 
-      const uploadResp = await fetch('https://api.imgbb.com/1/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: form.toString(),
-      });
+      const uploadResp = await fetch(
+        `https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`,
+        {
+          method: 'POST',
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+            Accept: 'application/json',
+          },
+          body: formData,
+        }
+      );
 
-      const uploadJson = (await uploadResp.json()) as {
+      const rawText = await uploadResp.text();
+      let uploadJson: {
         success?: boolean;
         data?: { url?: string; display_url?: string; delete_url?: string };
-        error?: { message?: string };
-      };
+        error?: { message?: string; code?: number };
+      } | null = null;
 
-      if (!uploadResp.ok || !uploadJson.success || !uploadJson.data?.url) {
+      try {
+        uploadJson = JSON.parse(rawText);
+      } catch {
+        uploadJson = null;
+      }
+
+      if (!uploadResp.ok || !uploadJson?.success || !uploadJson.data?.url) {
         res.status(502).json({
-          error: uploadJson.error?.message || 'ImgBB upload failed. Please try again.',
+          error: uploadJson?.error?.message || 'ImgBB upload failed.',
+          code: uploadJson?.error?.code,
         });
         return;
       }
 
       res.json({
-        url: uploadJson.data.url,
+        url: uploadJson.data.display_url || uploadJson.data.url,
         displayUrl: uploadJson.data.display_url || uploadJson.data.url,
         deleteUrl: uploadJson.data.delete_url || '',
       });
@@ -133,6 +155,27 @@ async function startServer() {
       res.status(500).json({ error: 'Server error while uploading image.' });
     }
   });
+
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Ensure API middleware errors (such as 413 PayloadTooLargeError) return JSON instead of HTML
+  app.use(
+    (
+      err: { status?: number; statusCode?: number; message?: string },
+      req: express.Request,
+      res: express.Response,
+      next: express.NextFunction
+    ) => {
+      if (req.path.startsWith('/api/')) {
+        const status = err.status || err.statusCode || 500;
+        res.status(status).json({ error: err.message || 'API request failed.' });
+        return;
+      }
+      next(err);
+    }
+  );
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

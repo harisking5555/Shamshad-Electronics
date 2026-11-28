@@ -224,36 +224,156 @@ export async function bootstrapFirestoreIfEmpty(
   }
 }
 
+function parseJsonSafely<T>(rawText: string): T | null {
+  try {
+    return JSON.parse(rawText) as T;
+  } catch {
+    return null;
+  }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function compressImageForUpload(file: File): Promise<Blob> {
+  // Keep small files, SVGs, and animated GIFs untouched
+  if (
+    file.type === 'image/svg+xml' ||
+    file.type === 'image/gif' ||
+    file.size <= 900 * 1024
+  ) {
+    return file;
+  }
+
+  return new Promise<Blob>((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1600;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.max(1, Math.round(width * ratio));
+        height = Math.max(1, Math.round(height * ratio));
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+      canvas.toBlob(
+        (blob) => {
+          resolve(blob && blob.size > 0 && blob.size < file.size ? blob : file);
+        },
+        outType,
+        0.86
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export async function uploadImageToImgBB(file: File): Promise<string> {
   const currentUser = auth.currentUser;
   if (!currentUser) {
     throw new Error('Please sign in as Admin before uploading images.');
   }
 
-  const base64 = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Could not read image file.'));
-    reader.readAsDataURL(file);
-  });
-
-  const idToken = await currentUser.getIdToken();
-  const response = await fetch('/api/upload-image', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${idToken}`,
-    },
-    body: JSON.stringify({
-      imageBase64: base64,
-      name: file.name.replace(/\.[^.]+$/, ''),
-    }),
-  });
-
-  const data = (await response.json()) as { url?: string; error?: string };
-  if (!response.ok || !data.url) {
-    throw new Error(data.error || 'Image upload failed.');
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Please select a valid image file (JPG, PNG, or WebP).');
   }
 
-  return data.url;
+  if (file.size > 25 * 1024 * 1024) {
+    throw new Error('Image size must be 25 MB or smaller.');
+  }
+
+  const optimizedBlob = await compressImageForUpload(file);
+  const safeName =
+    file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60) ||
+    `shamshad_${Date.now()}`;
+
+  let proxyErrorMsg = '';
+
+  // 1) Try server proxy (/api/upload-image) when running on Node/Express backend
+  try {
+    const base64 = await blobToDataUrl(optimizedBlob);
+    const idToken = await currentUser.getIdToken();
+    const response = await fetch('/api/upload-image', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({
+        imageBase64: base64,
+        name: safeName,
+      }),
+    });
+
+    const rawText = await response.text();
+    const data = parseJsonSafely<{ url?: string; displayUrl?: string; error?: string }>(rawText);
+
+    if (response.ok && (data?.url || data?.displayUrl)) {
+      return data.displayUrl || data.url || '';
+    }
+
+    proxyErrorMsg = data?.error || '';
+  } catch {
+    // Fall back to direct browser upload if backend route is unavailable
+  }
+
+  // 2) Direct browser upload to ImgBB (works on static hosting and bypasses datacenter IP blocks)
+  const clientImgbbKey = (import.meta.env.VITE_IMGBB_API_KEY || '').trim();
+  if (clientImgbbKey) {
+    const ext = optimizedBlob.type.split('/')[1]?.replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
+    const formData = new FormData();
+    formData.append('image', optimizedBlob, `${safeName}.${ext}`);
+    formData.append('name', safeName);
+
+    const imgbbResp = await fetch(
+      `https://api.imgbb.com/1/upload?key=${encodeURIComponent(clientImgbbKey)}`,
+      {
+        method: 'POST',
+        body: formData,
+      }
+    );
+
+    const imgbbRaw = await imgbbResp.text();
+    const imgbbJson = parseJsonSafely<{
+      success?: boolean;
+      data?: { url?: string; display_url?: string };
+      error?: { message?: string };
+    }>(imgbbRaw);
+
+    if (imgbbResp.ok && imgbbJson?.success && (imgbbJson.data?.display_url || imgbbJson.data?.url)) {
+      return imgbbJson.data.display_url || imgbbJson.data.url || '';
+    }
+
+    throw new Error(imgbbJson?.error?.message || proxyErrorMsg || 'ImgBB image upload failed.');
+  }
+
+  throw new Error(
+    proxyErrorMsg || 'Image upload failed. Please try again or paste an image URL directly.'
+  );
 }
