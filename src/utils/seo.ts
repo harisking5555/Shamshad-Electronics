@@ -49,6 +49,12 @@ export const SEO_KEYWORD_MAP: KeywordMapEntry[] = [
     primaryKeywords: 'Haier front load washing machine, Dawlance top load washer Pakistan',
   },
   {
+    page: 'Home Appliances',
+    urlPattern: '/category/home-appliances',
+    searchIntent: 'Commercial',
+    primaryKeywords: 'home appliances price Pakistan, steam irons, vacuum cleaners, electric geysers',
+  },
+  {
     page: 'Brands Directory',
     urlPattern: '/brands',
     searchIntent: 'Navigational',

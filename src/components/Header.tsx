@@ -9,9 +9,12 @@ import {
   Info,
   Award,
   Phone,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
+import { CATEGORIES } from '../data/catalog';
 import { ActiveView, StoreSettings } from '../types/store';
-import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
+import { CategoryIcon, FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
 
 interface HeaderProps {
   activeView: ActiveView;
@@ -31,6 +34,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
+  const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
 
   const navLinkClass = (isActive: boolean) =>
     `inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 pb-1 border-b-2 ${
@@ -41,6 +46,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleNavClick = (view: ActiveView) => {
     setMobileMenuOpen(false);
+    setShopDropdownOpen(false);
+    setMobileCategoriesOpen(false);
     onNavigate(view);
   };
 
@@ -89,14 +96,64 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Zone 2: Clean Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-6" aria-label="Primary Navigation">
-            <button
-              type="button"
-              onClick={() => handleNavClick({ type: 'catalog' })}
-              className={navLinkClass(activeView.type === 'catalog')}
+            <div
+              className="relative"
+              onMouseEnter={() => setShopDropdownOpen(true)}
+              onMouseLeave={() => setShopDropdownOpen(false)}
             >
-              <Store className="w-4 h-4 text-[#0369A1]" />
-              <span>Shop All</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleNavClick({ type: 'catalog' })}
+                aria-haspopup="true"
+                aria-expanded={shopDropdownOpen}
+                className={navLinkClass(activeView.type === 'catalog')}
+              >
+                <Store className="w-4 h-4 text-[#0369A1]" />
+                <span>Shop All</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#0369A1] transition-transform duration-150 ${
+                    shopDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {shopDropdownOpen && (
+                <div className="absolute left-0 top-full pt-2.5 z-50 w-72">
+                  <div className="bg-white border border-[#DCE2EA] rounded-xl shadow-[0_14px_34px_-10px_rgba(14,68,120,0.22)] py-2 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick({ type: 'catalog' })}
+                      className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-bold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border-b border-[#E5E9F0] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <CategoryIcon categoryId="all" className="w-4 h-4 text-[#0369A1]" />
+                        <span>All Appliances &amp; Categories</span>
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 text-[#0369A1]" />
+                    </button>
+                    <div className="max-h-[360px] overflow-y-auto py-1">
+                      {CATEGORIES.map((cat) => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => handleNavClick({ type: 'catalog', categoryId: cat.id })}
+                          className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-[#18212F] hover:bg-[#F3F5F8] hover:text-[#0E4478] transition-colors text-left"
+                        >
+                          <span className="inline-flex items-center gap-2.5 min-w-0">
+                            <CategoryIcon
+                              categoryId={cat.id}
+                              className="w-4 h-4 text-[#0369A1] shrink-0"
+                            />
+                            <span className="truncate">{cat.name}</span>
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => handleNavClick({ type: 'emi-plans' })}
@@ -177,14 +234,46 @@ export const Header: React.FC<HeaderProps> = ({
               <Store className="w-4 h-4 text-[#0369A1]" />
               <span>Home Storefront</span>
             </button>
-            <button
-              type="button"
-              onClick={() => handleNavClick({ type: 'catalog' })}
-              className="flex items-center gap-2.5 w-full text-left px-3 py-2 text-xs font-semibold text-[#18212F] hover:bg-[#F3F5F8] rounded-lg"
-            >
-              <Store className="w-4 h-4 text-[#0369A1]" />
-              <span>Shop All Appliances</span>
-            </button>
+            <div>
+              <div className="flex items-center justify-between rounded-lg hover:bg-[#F3F5F8]">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick({ type: 'catalog' })}
+                  className="flex items-center gap-2.5 flex-1 text-left px-3 py-2 text-xs font-semibold text-[#18212F]"
+                >
+                  <Store className="w-4 h-4 text-[#0369A1]" />
+                  <span>Shop All Appliances</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileCategoriesOpen((prev) => !prev)}
+                  aria-label="Toggle categories"
+                  aria-expanded={mobileCategoriesOpen}
+                  className="px-3 py-2 text-[#0E4478]"
+                >
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${
+                      mobileCategoriesOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+              {mobileCategoriesOpen && (
+                <div className="ml-4 pl-3 border-l border-[#DCE2EA] space-y-0.5 py-1">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleNavClick({ type: 'catalog', categoryId: cat.id })}
+                      className="flex items-center gap-2 w-full text-left px-2.5 py-1.5 text-xs font-medium text-[#374151] hover:text-[#0E4478] hover:bg-[#F3F5F8] rounded-md"
+                    >
+                      <CategoryIcon categoryId={cat.id} className="w-3.5 h-3.5 text-[#0369A1] shrink-0" />
+                      <span>{cat.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => handleNavClick({ type: 'emi-plans' })}

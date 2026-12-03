@@ -27,6 +27,7 @@ import {
   Speaker,
   Award,
   Clock,
+  Home,
 } from 'lucide-react';
 import { CATEGORIES, STORE_FAQS, STORE_TESTIMONIALS } from '../data/catalog';
 import { ActiveView, CategoryId, CustomerInquiry, HeroSlide, Product, StoreSettings } from '../types/store';
@@ -55,7 +56,8 @@ type HomeTab =
   | 'kitchen-appliances'
   | 'water-dispensers'
   | 'air-coolers'
-  | 'home-audio';
+  | 'home-audio'
+  | 'home-appliances';
 
 const resolveSlideTargetView = (targetViewType: HeroSlide['targetViewType']): ActiveView => {
   if (targetViewType === 'emi-plans') return { type: 'emi-plans' };
@@ -79,6 +81,7 @@ const HOME_TABS: {
   { id: 'water-dispensers', label: 'Dispensers', icon: Droplets },
   { id: 'air-coolers', label: 'Air Coolers', icon: Fan },
   { id: 'home-audio', label: 'Audio', icon: Speaker },
+  { id: 'home-appliances', label: 'Home Appliances', icon: Home },
 ];
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -341,7 +344,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 2. Shop by Category (All 8 Categories — Clean Retail Cards) */}
+      {/* 2. Shop by Category (Clean Retail Cards) */}
       <section id="categories-section" className="max-w-[1280px] mx-auto px-3 sm:px-6">
         <div className="flex items-end justify-between gap-4 mb-5 sm:mb-6">
           <div>
@@ -363,7 +366,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-          {CATEGORIES.map((category) => {
+          {CATEGORIES.slice(0, 8).map((category) => {
             const catProducts = products.filter((p) => p.categoryId === category.id);
             const liveCount = catProducts.length;
             const liveMinPrice =

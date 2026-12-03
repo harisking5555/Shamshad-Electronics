@@ -9,6 +9,7 @@ import {
   Fan,
   Speaker,
   LayoutGrid,
+  Home,
 } from 'lucide-react';
 import { CategoryId } from '../types/store';
 
@@ -57,6 +58,8 @@ export const CategoryIcon: React.FC<{ categoryId: CategoryId | 'all'; className?
       return <Fan className={className} />;
     case 'home-audio':
       return <Speaker className={className} />;
+    case 'home-appliances':
+      return <Home className={className} />;
     default:
       return <LayoutGrid className={className} />;
   }

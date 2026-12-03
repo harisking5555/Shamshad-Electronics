@@ -235,6 +235,15 @@ export const CATEGORIES: Category[] = [
     startingPrice: 27900,
     modelCountLabel: '12 Models',
   },
+  {
+    id: 'home-appliances',
+    name: 'Home Appliances',
+    shortName: 'Home Appliances',
+    description: 'Irons, Vacuum Cleaners, Geysers & Daily Home Essentials',
+    image: '/src/assets/images/hero_appliances_showcase_1795715575065.jpg',
+    startingPrice: 14500,
+    modelCountLabel: '16 Models',
+  },
 ];
 
 export const PRODUCTS: Product[] = [

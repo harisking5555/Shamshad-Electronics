@@ -501,7 +501,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {[
-              { label: 'Total Products', value: String(products.length), sub: 'Across 8 fixed categories' },
+              { label: 'Total Products', value: String(products.length), sub: `Across ${CATEGORIES.length} categories` },
               { label: 'Total Orders', value: String(orders.length), sub: 'Cash on Delivery & EMI' },
               { label: 'Order Volume', value: formatPKR(totalRevenue), sub: 'Free delivery active' },
               { label: 'Customer Inquiries', value: String(inquiries.length), sub: 'Contact form submissions' },
@@ -682,7 +682,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 onChange={(e) => setProductCategoryFilter(e.target.value as CategoryId | 'all')}
                 className="px-3 py-2 text-xs sm:text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg text-[#18212F]"
               >
-                <option value="all">All 8 Categories</option>
+                <option value="all">All Categories ({CATEGORIES.length})</option>
                 {CATEGORIES.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
