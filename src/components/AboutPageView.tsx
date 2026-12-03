@@ -57,11 +57,11 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({ settings, onNaviga
           </div>
         </div>
 
-        <div className="lg:col-span-6 h-60 sm:h-80 rounded-xl overflow-hidden border border-[#E2E7EF]">
+        <div className="lg:col-span-6 h-60 sm:h-80 rounded-xl overflow-hidden border border-[#E2E7EF] bg-white p-3 flex items-center justify-center">
           <ProductImage
             src={settings.heroImage}
             alt={`${settings.name} showroom heritage`}
-            className="w-full h-full object-cover"
+            className="max-w-full max-h-full w-auto h-auto object-contain"
           />
         </div>
       </motion.section>

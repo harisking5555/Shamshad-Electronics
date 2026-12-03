@@ -18,6 +18,11 @@ export interface Category {
   modelCountLabel: string;
 }
 
+export interface BrandItem {
+  name: string;
+  logo: string;
+}
+
 export interface ProductVariant {
   id: string;
   label: string;
@@ -208,7 +213,7 @@ export type ActiveView =
   | { type: 'product'; productId: string }
   | { type: 'checkout' }
   | { type: 'order-confirmation'; orderId: string }
-  | { type: 'track-order'; initialOrderId?: string }
+  | { type: 'brands' }
   | { type: 'emi-plans' }
   | { type: 'about' }
   | { type: 'contact' }

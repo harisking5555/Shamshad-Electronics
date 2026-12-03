@@ -99,11 +99,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 key={`${item.productId}-${item.variantId}`}
                 className="flex gap-4 pb-4 border-b border-[#E2E7EF] last:border-b-0"
               >
-                <div className="w-20 h-20 rounded-lg bg-[#F6F8FB] border border-[#E2E7EF] overflow-hidden shrink-0">
+                <div className="w-20 h-20 rounded-lg bg-white border border-[#E2E7EF] p-1 flex items-center justify-center overflow-hidden shrink-0">
                   <ProductImage
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover"
+                    className="max-w-full max-h-full w-auto h-auto object-contain"
                   />
                 </div>
                 <div className="flex-1 min-w-0">

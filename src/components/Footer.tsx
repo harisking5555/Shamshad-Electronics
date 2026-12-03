@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
                 { label: 'Browse Full Catalog', view: { type: 'catalog' } as ActiveView },
                 { label: '0% Markup Bank EMI Plans', view: { type: 'emi-plans' } as ActiveView },
                 { label: 'About Shamshad Electronics', view: { type: 'about' } as ActiveView },
-                { label: 'Track Your Order', view: { type: 'track-order' } as ActiveView },
+                { label: 'Shop by Brands', view: { type: 'brands' } as ActiveView },
                 { label: 'Contact Us & Branches', view: { type: 'contact' } as ActiveView },
                 { label: 'Shopping Cart & Checkout', view: { type: 'checkout' } as ActiveView },
               ].map((item) => (
@@ -149,7 +149,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
                   >
                     {settings.phone}
                   </a>
-                  <p className="text-[11px] text-[#6B7280]">Call / WhatsApp / EasyPaisa / JazzCash</p>
+                  <p className="text-[11px] text-[#6B7280]">Call / EasyPaisa / JazzCash</p>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">

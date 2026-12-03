@@ -148,8 +148,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                   }}
                   className="w-full flex items-center gap-3.5 p-2.5 rounded-lg hover:bg-[#F6F8FB] transition-colors text-left"
                 >
-                  <div className="w-14 h-12 rounded-md bg-[#F6F8FB] border border-[#E2E7EF] overflow-hidden shrink-0">
-                    <ProductImage src={p.image} alt={p.title} className="w-full h-full object-cover" />
+                  <div className="w-14 h-12 rounded-md bg-white border border-[#E2E7EF] p-1 flex items-center justify-center overflow-hidden shrink-0">
+                    <ProductImage src={p.image} alt={p.title} className="max-w-full max-h-full w-auto h-auto object-contain" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-[#0E4478] uppercase tracking-wider">

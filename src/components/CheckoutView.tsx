@@ -488,8 +488,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
           <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1">
             {items.map((item) => (
               <div key={`${item.productId}-${item.variantId}`} className="flex gap-3">
-                <div className="w-16 h-14 rounded-lg bg-[#F6F8FB] border border-[#E2E7EF] overflow-hidden shrink-0">
-                  <ProductImage src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                <div className="w-16 h-14 rounded-lg bg-white border border-[#E2E7EF] p-1 flex items-center justify-center overflow-hidden shrink-0">
+                  <ProductImage src={item.image} alt={item.title} className="max-w-full max-h-full w-auto h-auto object-contain" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-[#18212F] line-clamp-1">{item.title}</p>

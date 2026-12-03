@@ -20,15 +20,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <article className="group bg-white border border-[#DCE2EA] rounded-xl overflow-hidden flex flex-col hover:border-[#0369A1]/50 hover:shadow-[0_12px_28px_-10px_rgba(14,68,120,0.14)] transition-all duration-200">
-      {/* Studio Image Area */}
+      {/* Studio Image Area (Uncropped full-height product display) */}
       <div
         onClick={() => onOpenProduct(product.id)}
-        className="relative aspect-[4/3] bg-[#F8FAFC] overflow-hidden cursor-pointer border-b border-[#E5E9F0]"
+        className="relative h-40 sm:h-52 w-full bg-white p-2 sm:p-3 flex items-center justify-center overflow-hidden cursor-pointer border-b border-[#E5E9F0]"
       >
         <ProductImage
           src={product.image}
           alt={product.title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
         />
         {savings > 0 && (
           <span className="absolute top-2 left-2 sm:top-3 sm:left-3 text-[10px] sm:text-[11px] font-bold text-white bg-[#0369A1] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded">

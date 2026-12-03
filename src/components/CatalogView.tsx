@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SlidersHorizontal, X, Search } from 'lucide-react';
-import { BRANDS, CATEGORIES } from '../data/catalog';
+import { BRAND_LIST, BRANDS, CATEGORIES } from '../data/catalog';
 import { ActiveView, CategoryId, Product } from '../types/store';
 import { formatPKR } from '../utils/format';
 import { ProductCard } from './ProductCard';
@@ -100,6 +100,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   }, [products, selectedCategory, selectedBrands, searchQuery, maxPrice, inStockOnly, sortBy]);
 
   const activeCategoryObj = CATEGORIES.find((c) => c.id === selectedCategory);
+  const singleSelectedBrand = selectedBrands.length === 1 ? selectedBrands[0] : null;
+  const singleBrandLogo = singleSelectedBrand
+    ? BRAND_LIST.find((b) => b.name.toLowerCase() === singleSelectedBrand.toLowerCase())?.logo
+    : undefined;
+  const availableBrands = useMemo(
+    () => Array.from(new Set([...BRANDS, ...products.map((p) => p.brand).filter(Boolean)])),
+    [products]
+  );
 
   const FilterPanel = (
     <div className="space-y-6">
@@ -150,7 +158,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       <div>
         <h3 className="font-display font-semibold text-sm text-[#18212F] mb-3">Brands</h3>
         <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-          {BRANDS.map((brand) => (
+          {availableBrands.map((brand) => (
             <label key={brand} className="flex items-center gap-2.5 text-xs text-[#374151] cursor-pointer">
               <input
                 type="checkbox"
@@ -221,18 +229,45 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       </nav>
 
       <div className="bg-white border border-[#E2E7EF] rounded-xl p-5 sm:p-6 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display font-bold text-xl sm:text-3xl text-[#18212F]">
-            {activeCategoryObj ? activeCategoryObj.name : 'All Electronics & Home Appliances'}
-          </h1>
-          <p className="text-xs sm:text-sm text-[#4B5563] mt-1">
-            {activeCategoryObj
-              ? activeCategoryObj.description
-              : 'Browse official brand warranty models with transparent PKR pricing, 0% EMI, and Free Delivery across Pakistan.'}
-          </p>
+        <div className="flex items-center gap-4">
+          {singleBrandLogo && (
+            <div className="w-24 sm:w-32 h-14 sm:h-16 p-2 bg-white border border-[#DCE2EA] rounded-xl flex items-center justify-center shrink-0">
+              <img
+                src={singleBrandLogo}
+                alt={singleSelectedBrand || ''}
+                referrerPolicy="no-referrer"
+                className="max-w-full max-h-full w-auto h-auto object-contain"
+              />
+            </div>
+          )}
+          <div>
+            <h1 className="font-display font-bold text-xl sm:text-3xl text-[#18212F]">
+              {singleSelectedBrand
+                ? `${singleSelectedBrand} Products`
+                : activeCategoryObj
+                ? activeCategoryObj.name
+                : 'All Electronics & Home Appliances'}
+            </h1>
+            <p className="text-xs sm:text-sm text-[#4B5563] mt-1">
+              {activeCategoryObj
+                ? activeCategoryObj.description
+                : 'Official brand warranty models with transparent PKR pricing & Free Delivery.'}
+            </p>
+          </div>
         </div>
-        <div className="text-xs sm:text-sm font-semibold text-[#0E4478] tabular-nums shrink-0">
-          Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'Model' : 'Models'}
+        <div className="flex items-center gap-3 shrink-0">
+          {(selectedBrands.length > 0 || selectedCategory !== 'all' || searchQuery.trim()) && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-3.5 py-2 text-xs font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors"
+            >
+              View All Products
+            </button>
+          )}
+          <div className="text-xs sm:text-sm font-semibold text-[#0E4478] tabular-nums">
+            Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'Model' : 'Models'}
+          </div>
         </div>
       </div>
 
@@ -318,20 +353,43 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </div>
 
           {filteredProducts.length === 0 ? (
-            <div className="bg-white border border-[#E2E7EF] rounded-xl p-12 text-center">
-              <h2 className="font-display font-semibold text-lg text-[#18212F] mb-2">
-                No appliances match your current filters
+            <div className="bg-white border border-[#E2E7EF] rounded-xl p-10 sm:p-12 text-center space-y-4">
+              {singleBrandLogo && (
+                <div className="w-32 h-16 mx-auto p-2 bg-white border border-[#DCE2EA] rounded-xl flex items-center justify-center">
+                  <img
+                    src={singleBrandLogo}
+                    alt={singleSelectedBrand || ''}
+                    referrerPolicy="no-referrer"
+                    className="max-w-full max-h-full w-auto h-auto object-contain"
+                  />
+                </div>
+              )}
+              <h2 className="font-display font-semibold text-lg text-[#18212F]">
+                {singleSelectedBrand
+                  ? `No ${singleSelectedBrand} appliances listed online right now`
+                  : 'No appliances match your current filters'}
               </h2>
-              <p className="text-sm text-[#4B5563] mb-6">
-                Try clearing a brand filter or increasing your maximum budget slider.
+              <p className="text-sm text-[#4B5563] max-w-md mx-auto">
+                {singleSelectedBrand
+                  ? `Stock updates daily at our showrooms. Contact us for latest ${singleSelectedBrand} models or view all products.`
+                  : 'Try clearing a brand filter or increasing your maximum budget slider.'}
               </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors"
-              >
-                Reset All Filters
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors"
+                >
+                  View All Products
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ type: 'brands' })}
+                  className="px-5 py-2.5 text-sm font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors"
+                >
+                  All Brands
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">

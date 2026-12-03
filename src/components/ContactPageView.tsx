@@ -82,7 +82,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
             <div className="flex items-start gap-3">
               <Phone className="w-4 h-4 text-[#0284C7] mt-1 shrink-0" />
               <div>
-                <p className="text-xs text-[#6B7280]">Phone / WhatsApp / EasyPaisa / JazzCash</p>
+                <p className="text-xs text-[#6B7280]">Phone / EasyPaisa / JazzCash</p>
                 <a
                   href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}
                   className="font-semibold text-[#18212F] hover:text-[#0E4478] tabular-nums"
@@ -150,43 +150,47 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 flex flex-wrap gap-2.5">
+          <div className="pt-2 flex flex-wrap items-center gap-2.5">
             <a
               href={`https://wa.me/${settings.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg hover:bg-[#D1FAE5] transition-colors"
+              aria-label="WhatsApp"
+              title="WhatsApp"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#0F7A48] bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#0F7A48] hover:text-white transition-colors"
             >
-              <WhatsAppIcon className="w-4 h-4" />
-              <span>WhatsApp Chat</span>
+              <WhatsAppIcon className="w-5 h-5" />
             </a>
             <a
               href={settings.social.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#1877F2] bg-[#EEF4FF] border border-[#BFDBFE] hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors"
+              aria-label="Facebook"
+              title="Facebook"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#1877F2] bg-[#EEF4FF] border border-[#BFDBFE] hover:bg-[#1877F2] hover:text-white transition-colors"
             >
-              <FacebookIcon className="w-4 h-4" />
-              <span>Facebook</span>
+              <FacebookIcon className="w-5 h-5" />
             </a>
             <a
               href={settings.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#E1306C] bg-[#FDF2F8] border border-[#FBCFE8] hover:bg-[#E1306C] hover:text-white rounded-lg transition-colors"
+              aria-label="Instagram"
+              title="Instagram"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#E1306C] bg-[#FDF2F8] border border-[#FBCFE8] hover:bg-[#E1306C] hover:text-white transition-colors"
             >
-              <InstagramIcon className="w-4 h-4" />
-              <span>Instagram</span>
+              <InstagramIcon className="w-5 h-5" />
             </a>
             {settings.social.tiktok && (
               <a
                 href={settings.social.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#111827] bg-[#F3F4F6] border border-[#D1D5DB] hover:bg-[#111827] hover:text-white rounded-lg transition-colors"
+                aria-label="TikTok"
+                title="TikTok"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#111827] bg-[#F3F4F6] border border-[#D1D5DB] hover:bg-[#111827] hover:text-white transition-colors"
               >
-                <TikTokIcon className="w-4 h-4" />
-                <span>TikTok</span>
+                <TikTokIcon className="w-5 h-5" />
               </a>
             )}
           </div>
@@ -233,7 +237,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-1.5">Phone / WhatsApp *</label>
+                  <label className="block text-xs font-semibold text-[#374151] mb-1.5">Mobile Number *</label>
                   <input
                     type="tel"
                     required

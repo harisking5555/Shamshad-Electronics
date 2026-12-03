@@ -590,11 +590,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-16 h-14 rounded-lg bg-[#F8FAFC] border border-[#DCE2EA] overflow-hidden shrink-0">
+                      <div className="w-16 h-14 rounded-lg bg-white border border-[#DCE2EA] p-1 flex items-center justify-center overflow-hidden shrink-0">
                         <ProductImage
                           src={product.image}
                           alt={product.title}
-                          className="w-full h-full object-cover"
+                          className="max-w-full max-h-full w-auto h-auto object-contain"
                         />
                       </div>
                       <div className="min-w-0">
@@ -1555,11 +1555,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   Product Image (ImgBB Upload or Direct URL)
                 </p>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <div className="w-20 h-16 rounded-lg bg-white border border-[#DCE2EA] overflow-hidden shrink-0">
+                  <div className="w-20 h-16 rounded-lg bg-white border border-[#DCE2EA] p-1 flex items-center justify-center overflow-hidden shrink-0">
                     <ProductImage
                       src={editingProduct.image}
                       alt="Preview"
-                      className="w-full h-full object-cover"
+                      className="max-w-full max-h-full w-auto h-auto object-contain"
                     />
                   </div>
                   <input
@@ -1632,8 +1632,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {editingProduct.gallery.map((gUrl, idx) => (
-                      <div key={idx} className="relative w-16 h-14 rounded border border-[#DCE2EA] overflow-hidden bg-white">
-                        <ProductImage src={gUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                      <div key={idx} className="relative w-16 h-14 p-1 flex items-center justify-center rounded border border-[#DCE2EA] overflow-hidden bg-white">
+                        <ProductImage src={gUrl} alt={`Gallery ${idx + 1}`} className="max-w-full max-h-full w-auto h-auto object-contain" />
                         {editingProduct.gallery.length > 1 && (
                           <button
                             type="button"

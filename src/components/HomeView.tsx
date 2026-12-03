@@ -28,11 +28,12 @@ import {
   Award,
   Clock,
 } from 'lucide-react';
-import { BRANDS, CATEGORIES, STORE_FAQS, STORE_TESTIMONIALS } from '../data/catalog';
+import { CATEGORIES, STORE_FAQS, STORE_TESTIMONIALS } from '../data/catalog';
 import { ActiveView, CategoryId, CustomerInquiry, HeroSlide, Product, StoreSettings } from '../types/store';
 import { formatPKR } from '../utils/format';
 import { ProductCard } from './ProductCard';
 import { ProductImage } from './ProductImage';
+import { BrandSlider } from './BrandSlider';
 import { GuideType } from './BuyingGuideModal';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon, CategoryIcon } from './SocialIcons';
 
@@ -290,13 +291,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
 
-            {/* Right Clean Un-obscured Product Showcase Image */}
+            {/* Right Clean Uncropped Product Showcase Image */}
             <div className="lg:col-span-6">
-              <div className="relative rounded-xl overflow-hidden border border-[#DCE2EA] bg-[#F8FAFC] aspect-[16/10] sm:aspect-[16/11] shadow-sm">
+              <div className="relative rounded-xl overflow-hidden border border-[#DCE2EA] bg-white h-[240px] sm:h-[340px] lg:h-[390px] p-2 sm:p-4 flex items-center justify-center shadow-sm">
                 <ProductImage
                   src={currentSlide.image}
                   alt={currentSlide.title}
-                  className="w-full h-full object-cover object-center transition-opacity duration-300"
+                  className="max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-300"
                 />
                 <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm border border-[#DCE2EA] rounded-lg px-3 py-1.5 shadow-sm inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#0F7A48] shrink-0" />
@@ -374,11 +375,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onNavigate({ type: 'catalog', categoryId: category.id })}
                 className="group bg-white border border-[#DCE2EA] rounded-xl overflow-hidden text-left hover:border-[#0369A1] hover:shadow-md transition-all flex flex-col"
               >
-                <div className="relative aspect-[4/3] bg-[#F8FAFC] overflow-hidden border-b border-[#E5E9F0]">
+                <div className="relative h-32 sm:h-44 w-full bg-white p-2 sm:p-3 flex items-center justify-center overflow-hidden border-b border-[#E5E9F0]">
                   <ProductImage
                     src={category.image}
                     alt={category.name}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                   <span className="absolute top-2 left-2 sm:top-3 sm:left-3 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/95 backdrop-blur-sm border border-[#DCE2EA] text-[10px] sm:text-[11px] font-bold text-[#0E4478] shadow-sm">
                     <CategoryIcon categoryId={category.id} className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0369A1]" />
@@ -483,40 +484,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 4. Authorized Brands + Interactive Buying Calculators */}
-      <section className="max-w-[1280px] mx-auto px-3 sm:px-6">
-        <div className="bg-white border border-[#DCE2EA] rounded-xl p-5 sm:p-8 space-y-8">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 className="font-display font-bold text-lg sm:text-xl text-[#0E4478]">
-                  Authorized Brand Partners
-                </h2>
-                <p className="text-xs text-[#6B7280]">
-                  Click any brand to filter official warranty models
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] px-3 py-1 rounded-md border border-[#A7F3D0]">
-                <Award className="w-3.5 h-3.5" />
-                <span>Direct Brand Distributors</span>
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
-              {BRANDS.map((brand) => (
-                <button
-                  key={brand}
-                  type="button"
-                  onClick={() => onNavigate({ type: 'catalog', brand })}
-                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-[#DCE2EA] bg-[#F8FAFC] hover:bg-[#0E4478] text-xs sm:text-sm font-display font-bold text-[#18212F] hover:text-white transition-colors"
-                >
-                  <span>{brand}</span>
-                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* 4. Responsive Brand Logo Slider (Mobile & Laptop) */}
+      <BrandSlider onNavigate={onNavigate} />
 
-          <div className="border-t border-[#E5E9F0] pt-6">
+      {/* 4b. Interactive Buying Calculators */}
+      <section className="max-w-[1280px] mx-auto px-3 sm:px-6">
+        <div className="bg-white border border-[#DCE2EA] rounded-xl p-5 sm:p-8">
+          <div>
             <div className="flex items-center gap-2 mb-4">
               <SlidersHorizontal className="w-4 h-4 text-[#0369A1]" />
               <h2 className="font-display font-bold text-lg sm:text-xl text-[#0E4478]">
@@ -608,11 +582,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate({ type: 'track-order' })}
+                onClick={() => onNavigate({ type: 'brands' })}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors"
               >
-                <Truck className="w-4 h-4 text-[#0369A1]" />
-                <span>Track Order</span>
+                <Award className="w-4 h-4 text-[#0369A1]" />
+                <span>All Brands</span>
               </button>
             </div>
           </div>
@@ -806,43 +780,47 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={`https://wa.me/${settings.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-lg transition-colors"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="w-10 h-10 inline-flex items-center justify-center text-[#0F7A48] bg-[#ECFDF5] hover:bg-[#0F7A48] hover:text-white border border-[#A7F3D0] rounded-xl transition-colors"
               >
-                <WhatsAppIcon className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
+                <WhatsAppIcon className="w-5 h-5" />
               </a>
               <a
                 href={settings.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1877F2] bg-[#EEF4FF] border border-[#BFDBFE] hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors"
+                aria-label="Facebook"
+                title="Facebook"
+                className="w-10 h-10 inline-flex items-center justify-center text-[#1877F2] bg-[#EEF4FF] border border-[#BFDBFE] hover:bg-[#1877F2] hover:text-white rounded-xl transition-colors"
               >
-                <FacebookIcon className="w-3.5 h-3.5" />
-                <span>Facebook</span>
+                <FacebookIcon className="w-5 h-5" />
               </a>
               <a
                 href={settings.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#E1306C] bg-[#FDF2F8] border border-[#FBCFE8] hover:bg-[#E1306C] hover:text-white rounded-lg transition-colors"
+                aria-label="Instagram"
+                title="Instagram"
+                className="w-10 h-10 inline-flex items-center justify-center text-[#E1306C] bg-[#FDF2F8] border border-[#FBCFE8] hover:bg-[#E1306C] hover:text-white rounded-xl transition-colors"
               >
-                <InstagramIcon className="w-3.5 h-3.5" />
-                <span>Instagram</span>
+                <InstagramIcon className="w-5 h-5" />
               </a>
               {settings.social.tiktok && (
                 <a
                   href={settings.social.tiktok}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#111827] bg-[#F3F4F6] border border-[#D1D5DB] hover:bg-[#111827] hover:text-white rounded-lg transition-colors"
+                  aria-label="TikTok"
+                  title="TikTok"
+                  className="w-10 h-10 inline-flex items-center justify-center text-[#111827] bg-[#F3F4F6] border border-[#D1D5DB] hover:bg-[#111827] hover:text-white rounded-xl transition-colors"
                 >
-                  <TikTokIcon className="w-3.5 h-3.5" />
-                  <span>TikTok</span>
+                  <TikTokIcon className="w-5 h-5" />
                 </a>
               )}
             </div>
@@ -885,7 +863,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     required
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder="Phone / WhatsApp *"
+                    placeholder="Mobile Number *"
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#DCE2EA] rounded-lg focus:outline-none focus:border-[#0E4478] tabular-nums"
                   />
                 </div>

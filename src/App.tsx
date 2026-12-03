@@ -38,7 +38,7 @@ import { CatalogView } from './components/CatalogView';
 import { ProductDetailView } from './components/ProductDetailView';
 import { CheckoutView } from './components/CheckoutView';
 import { OrderConfirmationView } from './components/OrderConfirmationView';
-import { TrackOrderView } from './components/TrackOrderView';
+import { BrandsView } from './components/BrandsView';
 import { EmiPlansView } from './components/EmiPlansView';
 import { AboutPageView } from './components/AboutPageView';
 import { ContactPageView } from './components/ContactPageView';
@@ -379,13 +379,8 @@ export default function App() {
         const order = orders.find((o) => o.id === activeView.orderId) || orders[0];
         return <OrderConfirmationView order={order} onNavigate={navigate} />;
       }
-      case 'track-order':
-        return (
-          <TrackOrderView
-            orders={orders}
-            initialOrderId={activeView.initialOrderId}
-          />
-        );
+      case 'brands':
+        return <BrandsView onNavigate={navigate} />;
       case 'emi-plans':
         return (
           <EmiPlansView

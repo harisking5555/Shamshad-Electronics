@@ -7,7 +7,7 @@ import {
   Store,
   CreditCard,
   Info,
-  PackageSearch,
+  Award,
   Phone,
 } from 'lucide-react';
 import { ActiveView, StoreSettings } from '../types/store';
@@ -115,11 +115,11 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => handleNavClick({ type: 'track-order' })}
-              className={navLinkClass(activeView.type === 'track-order')}
+              onClick={() => handleNavClick({ type: 'brands' })}
+              className={navLinkClass(activeView.type === 'brands')}
             >
-              <PackageSearch className="w-4 h-4 text-[#0369A1]" />
-              <span>Track Order</span>
+              <Award className="w-4 h-4 text-[#0369A1]" />
+              <span>Brands</span>
             </button>
             <button
               type="button"
@@ -203,11 +203,11 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => handleNavClick({ type: 'track-order' })}
+              onClick={() => handleNavClick({ type: 'brands' })}
               className="flex items-center gap-2.5 w-full text-left px-3 py-2 text-xs font-semibold text-[#18212F] hover:bg-[#F3F5F8] rounded-lg"
             >
-              <PackageSearch className="w-4 h-4 text-[#0369A1]" />
-              <span>Track Your Order</span>
+              <Award className="w-4 h-4 text-[#0369A1]" />
+              <span>Brands</span>
             </button>
             <button
               type="button"
@@ -218,44 +218,48 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Contact Us</span>
             </button>
 
-            <div className="pt-2.5 mt-1 border-t border-[#DCE2EA] flex flex-wrap items-center gap-2 px-2 text-xs font-medium text-[#374151]">
+            <div className="pt-2.5 mt-1 border-t border-[#DCE2EA] flex items-center gap-2.5 px-2">
               <a
                 href={settings.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#EEF4FF] text-[#1877F2]"
+                aria-label="Facebook"
+                title="Facebook"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#EEF4FF] text-[#1877F2]"
               >
-                <FacebookIcon className="w-3.5 h-3.5" />
-                <span>Facebook</span>
+                <FacebookIcon className="w-4 h-4" />
               </a>
               <a
                 href={settings.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FDF2F8] text-[#E1306C]"
+                aria-label="Instagram"
+                title="Instagram"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#FDF2F8] text-[#E1306C]"
               >
-                <InstagramIcon className="w-3.5 h-3.5" />
-                <span>Instagram</span>
+                <InstagramIcon className="w-4 h-4" />
               </a>
               {settings.social.tiktok && (
                 <a
                   href={settings.social.tiktok}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F3F4F6] text-[#111827]"
+                  aria-label="TikTok"
+                  title="TikTok"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#F3F4F6] text-[#111827]"
                 >
-                  <TikTokIcon className="w-3.5 h-3.5" />
-                  <span>TikTok</span>
+                  <TikTokIcon className="w-4 h-4" />
                 </a>
               )}
               <a
                 href={`https://wa.me/${settings.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#ECFDF5] text-[#0F7A48]"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#ECFDF5] text-[#0F7A48]"
               >
-                <WhatsAppIcon className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
+                <WhatsAppIcon className="w-4 h-4" />
               </a>
             </div>
           </div>

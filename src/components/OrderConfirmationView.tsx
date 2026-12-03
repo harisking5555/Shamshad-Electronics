@@ -128,10 +128,10 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => onNavigate({ type: 'track-order', initialOrderId: order.id })}
+            onClick={() => onNavigate({ type: 'catalog' })}
             className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors"
           >
-            <span>Track This Order</span>
+            <span>Browse More Appliances</span>
             <ArrowRight className="w-4 h-4" />
           </button>
           <button

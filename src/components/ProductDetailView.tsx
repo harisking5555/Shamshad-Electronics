@@ -118,11 +118,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
-          <div className="aspect-[4/3] bg-white border border-[#E2E7EF] rounded-xl overflow-hidden relative">
+          <div className="h-[270px] sm:h-[380px] lg:h-[440px] bg-white border border-[#E2E7EF] rounded-xl p-3 sm:p-5 flex items-center justify-center overflow-hidden relative">
             <ProductImage
               src={product.gallery[activeImageIdx] || product.image}
               alt={product.title}
-              className="w-full h-full object-cover"
+              className="max-w-full max-h-full w-auto h-auto object-contain"
             />
             {savings > 0 && (
               <span className="absolute top-4 left-4 text-xs font-semibold text-white bg-[#0369A1] px-3 py-1 rounded">
@@ -138,11 +138,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setActiveImageIdx(idx)}
-                  className={`w-20 h-16 rounded-lg overflow-hidden border-2 transition-colors bg-white ${
+                  className={`w-20 h-16 p-1 rounded-lg overflow-hidden border-2 transition-colors bg-white flex items-center justify-center ${
                     activeImageIdx === idx ? 'border-[#0E4478]' : 'border-[#E2E7EF] hover:border-[#9CA3AF]'
                   }`}
                 >
-                  <ProductImage src={imgUrl} alt={`${product.title} view ${idx + 1}`} className="w-full h-full object-cover" />
+                  <ProductImage src={imgUrl} alt={`${product.title} view ${idx + 1}`} className="max-w-full max-h-full w-auto h-auto object-contain" />
                 </button>
               ))}
             </div>
@@ -279,7 +279,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F7A48] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-lg transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4" />
-              <span>Order or Inquire on WhatsApp</span>
+              <span>Instant Order Inquiry</span>
             </a>
           </div>
 

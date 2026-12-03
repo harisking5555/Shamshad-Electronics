@@ -1,4 +1,4 @@
-import { Category, Order, Product, StoreSettings } from '../types/store';
+import { BrandItem, Category, Order, Product, StoreSettings } from '../types/store';
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   name: 'Shamshad Electronics',
@@ -110,18 +110,50 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
 // Backwards-compatible alias for static references
 export const STORE_INFO = DEFAULT_STORE_SETTINGS;
 
-export const BRANDS = [
-  'Gree',
-  'Dawlance',
-  'Haier',
-  'TCL',
-  'Samsung',
-  'Orient',
-  'Kenwood',
-  'Super Asia',
-  'Homage',
-  'Audionic',
+export const BRAND_LIST: BrandItem[] = [
+  { name: 'Haier', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-haier-20260928.png?v=1790544489' },
+  { name: 'TCL', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-tcl-20260928.png?v=1790544489' },
+  { name: 'Kenwood', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-kenwood-20260928.png?v=1790544489' },
+  { name: 'Philips', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-philips-20260928.png?v=1790544489' },
+  { name: 'Anex', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-anex-20260928.png?v=1790544489' },
+  { name: 'Dawlance', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-dawlance-20260928.png?v=1790544489' },
+  { name: 'Westpoint', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-westpoint-20260928.png?v=1790544489' },
+  { name: 'Panasonic', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-panasonic-20260928.png?v=1790544489' },
+  { name: 'Samsung', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-samsung-20260928.png?v=1790544489' },
+  { name: 'Midea', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-midea-20260928.png?v=1790544489' },
+  { name: 'Gree', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-gree-20260928.png?v=1790544489' },
+  { name: 'Braun', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-braun-20260928.png?v=1790544489' },
+  { name: 'Remington', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-remington-20260928.png?v=1790550675' },
+  { name: 'Canon', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-canon-20260928.png?v=1790550675' },
+  { name: 'Orient', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-orient-20260928.png?v=1790550675' },
+  { name: 'Super Asia', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-super-asia-20260928.png?v=1790550675' },
+  { name: 'DeLonghi', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-delonghi-20260928.png?v=1790549049' },
+  { name: 'LG', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-lg-20260928.png?v=1790550675' },
+  { name: 'Sony', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-sony-20260928.png?v=1790550675' },
+  { name: 'Homage', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-homage-20260928.png?v=1790550675' },
+  { name: 'Nutribullet', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-nutribullet-20260928.png?v=1790549048' },
+  { name: 'JBL', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-jbl-20260928.png?v=1790550675' },
+  { name: 'PEL', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-pel-20260928.png?v=1790550675' },
+  { name: 'Xiaomi', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-xiaomi-20260928.png?v=1790553120' },
+  { name: 'Midas', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-midas-20260928.png?v=1790550675' },
+  { name: 'Hitachi', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-hitachi-20260928.png?v=1790550675' },
+  { name: 'Bosch', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-bosch-20260928.png?v=1790549048' },
+  { name: 'Ariston', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-ariston-20260928.png?v=1790550675' },
+  { name: 'EcoStar', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-ecostar-20260928.png?v=1790550675' },
+  { name: 'Nobel', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-nobel-20260928.png?v=1790550675' },
+  { name: 'Nasgas', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-nasgas-20260928.png?v=1790550675' },
+  { name: 'Acson', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-acson-20260928.png?v=1790550675' },
+  { name: 'Zojirushi', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-zojirushi-20260928.png?v=1790549049' },
+  { name: 'Boss', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-boss-20260928.png?v=1790550675' },
+  { name: 'Sencor', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-sencor-20260928.png?v=1790550675' },
+  { name: 'Daikin', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-daikin-20260928.png?v=1790553120' },
+  { name: 'Electrolux', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-electrolux-20260928.png?v=1790550675' },
+  { name: 'Dyson', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-dyson-20260928.png?v=1790550675' },
+  { name: 'Enviro', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-enviro-20260928.png?v=1790550675' },
+  { name: 'Hisense', logo: 'https://friendshome.pk/cdn/shop/files/fh-brand-hisense-20260928.png?v=1790550675' },
 ];
+
+export const BRANDS = Array.from(new Set([...BRAND_LIST.map((b) => b.name), 'Audionic']));
 
 export const CATEGORIES: Category[] = [
   {
