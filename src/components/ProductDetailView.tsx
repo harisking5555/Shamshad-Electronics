@@ -121,7 +121,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           <div className="h-[270px] sm:h-[380px] lg:h-[440px] bg-white border border-[#E2E7EF] rounded-xl p-3 sm:p-5 flex items-center justify-center overflow-hidden relative">
             <ProductImage
               src={product.gallery[activeImageIdx] || product.image}
-              alt={product.title}
+              alt={`${product.title} - ${product.brand} ${product.categoryName}`}
+              title={`${product.title} (${formatPKR(activePrice)})`}
+              priority
               className="max-w-full max-h-full w-auto h-auto object-contain"
             />
             {savings > 0 && (
@@ -138,11 +140,17 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setActiveImageIdx(idx)}
-                  className={`w-20 h-16 p-1 rounded-lg overflow-hidden border-2 transition-colors bg-white flex items-center justify-center ${
+                  aria-label={`View ${product.title} photo ${idx + 1}`}
+                  className={`relative w-20 h-16 p-1 rounded-lg overflow-hidden border-2 transition-colors bg-white flex items-center justify-center ${
                     activeImageIdx === idx ? 'border-[#0E4478]' : 'border-[#E2E7EF] hover:border-[#9CA3AF]'
                   }`}
                 >
-                  <ProductImage src={imgUrl} alt={`${product.title} view ${idx + 1}`} className="max-w-full max-h-full w-auto h-auto object-contain" />
+                  <ProductImage
+                    src={imgUrl}
+                    alt={`${product.title} gallery view ${idx + 1}`}
+                    title={`${product.title} view ${idx + 1}`}
+                    className="max-w-full max-h-full w-auto h-auto object-contain"
+                  />
                 </button>
               ))}
             </div>

@@ -138,6 +138,13 @@ export interface HeroSlide {
   targetViewType: 'catalog' | 'emi-plans' | 'air-conditioners';
 }
 
+export interface StoreSeoConfig {
+  ga4MeasurementId: string;
+  googleSiteVerification: string;
+  canonicalBaseUrl: string;
+  defaultKeywords: string;
+}
+
 export interface StoreSettings {
   name: string;
   shortName: string;
@@ -181,6 +188,7 @@ export interface StoreSettings {
   heroSlides: HeroSlide[];
   aboutHeadline: string;
   aboutSummary: string;
+  seo?: StoreSeoConfig;
 }
 
 export interface CustomerInquiry {
@@ -217,4 +225,5 @@ export type ActiveView =
   | { type: 'emi-plans' }
   | { type: 'about' }
   | { type: 'contact' }
-  | { type: 'admin' };
+  | { type: 'admin' }
+  | { type: 'not-found'; path: string };

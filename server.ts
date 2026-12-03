@@ -3,6 +3,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { BRAND_LIST, CATEGORIES, PRODUCTS } from './src/data/catalog';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -177,6 +178,132 @@ async function startServer() {
     }
   );
 
+  // Static image cache headers for fast asset loading
+  app.use(
+    '/src/assets',
+    express.static(path.resolve(__dirname, 'src/assets'), {
+      maxAge: '7d',
+      etag: true,
+    })
+  );
+
+  // Genuine HTTP 301 Redirects for legacy / duplicate paths
+  const permanentRedirects: Record<string, string> = {
+    '/home': '/',
+    '/products': '/shop',
+    '/catalog': '/shop',
+    '/categories': '/shop',
+    '/store': '/shop',
+    '/track-order': '/brands',
+    '/tracking': '/brands',
+    '/emi': '/emi-plans',
+    '/installments': '/emi-plans',
+    '/about-us': '/about',
+    '/contact-us': '/contact',
+  };
+
+  Object.entries(permanentRedirects).forEach(([fromPath, toPath]) => {
+    app.get(fromPath, (_req, res) => {
+      res.redirect(301, toPath);
+    });
+  });
+
+  // Robots.txt for search engine crawlers
+  app.get('/robots.txt', (req, res) => {
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host') || 'shamshadelectronics.store';
+    const origin = process.env.APP_URL || `${protocol}://${host}`;
+    const body = [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /checkout',
+      'Disallow: /order-confirmation',
+      'Disallow: /api/',
+      '',
+      `Sitemap: ${origin.replace(/\/$/, '')}/sitemap.xml`,
+      '',
+    ].join('\n');
+    res.type('text/plain; charset=utf-8').send(body);
+  });
+
+  // Dynamic XML Sitemap combining core pages, 8 categories, 40 brands & live Firestore products
+  app.get('/sitemap.xml', async (req, res) => {
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host') || 'shamshadelectronics.store';
+    const origin = (process.env.APP_URL || `${protocol}://${host}`).replace(/\/$/, '');
+    const today = new Date().toISOString().split('T')[0];
+
+    let productSlugs = PRODUCTS.map((p) => p.slug || p.id);
+    try {
+      const fsResp = await fetch(
+        'https://firestore.googleapis.com/v1/projects/shamshadelectronics-db9d0/databases/(default)/documents/products?pageSize=200'
+      );
+      if (fsResp.ok) {
+        const fsJson = (await fsResp.json()) as {
+          documents?: Array<{
+            name?: string;
+            fields?: { slug?: { stringValue?: string }; id?: { stringValue?: string } };
+          }>;
+        };
+        if (fsJson.documents && fsJson.documents.length > 0) {
+          const remoteSlugs = fsJson.documents
+            .map((doc) => {
+              const docId = doc.name?.split('/').pop() || '';
+              return doc.fields?.slug?.stringValue || doc.fields?.id?.stringValue || docId;
+            })
+            .filter(Boolean);
+          if (remoteSlugs.length > 0) {
+            productSlugs = remoteSlugs;
+          }
+        }
+      }
+    } catch {
+      // Fallback to local catalog slugs if network unavailable
+    }
+
+    const brandSlug = (name: string) =>
+      name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    const urls: Array<{ loc: string; changefreq: string; priority: string }> = [
+      { loc: `${origin}/`, changefreq: 'daily', priority: '1.0' },
+      { loc: `${origin}/shop`, changefreq: 'daily', priority: '0.9' },
+      { loc: `${origin}/brands`, changefreq: 'weekly', priority: '0.85' },
+      { loc: `${origin}/emi-plans`, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${origin}/about`, changefreq: 'monthly', priority: '0.7' },
+      { loc: `${origin}/contact`, changefreq: 'monthly', priority: '0.8' },
+      ...CATEGORIES.map((c) => ({
+        loc: `${origin}/category/${c.id}`,
+        changefreq: 'daily',
+        priority: '0.85',
+      })),
+      ...BRAND_LIST.map((b) => ({
+        loc: `${origin}/brand/${brandSlug(b.name)}`,
+        changefreq: 'weekly',
+        priority: '0.75',
+      })),
+      ...Array.from(new Set(productSlugs)).map((slug) => ({
+        loc: `${origin}/product/${encodeURIComponent(slug)}`,
+        changefreq: 'weekly',
+        priority: '0.8',
+      })),
+    ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join('\n')}\n</urlset>`;
+
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('application/xml; charset=utf-8').send(xml);
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -186,7 +313,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { maxAge: '7d' }));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

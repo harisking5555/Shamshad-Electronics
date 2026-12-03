@@ -1,17 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Package } from 'lucide-react';
 
 interface ProductImageProps {
   src: string;
   alt: string;
+  title?: string;
+  priority?: boolean;
   className?: string;
 }
 
-export const ProductImage: React.FC<ProductImageProps> = ({ src, alt, className = '' }) => {
+export const ProductImage: React.FC<ProductImageProps> = ({
+  src,
+  alt,
+  title,
+  priority = false,
+  className = '',
+}) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [hasError, setHasError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setHasError(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
   }, [src]);
 
   if (hasError || !src) {
@@ -28,12 +43,28 @@ export const ProductImage: React.FC<ProductImageProps> = ({ src, alt, className 
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-    />
+    <>
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#F3F5F8] via-[#E9EEF4] to-[#F3F5F8] animate-pulse pointer-events-none"
+        />
+      )}
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        title={title || alt}
+        loading="eager"
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={() => setHasError(true)}
+        className={`${className} transition-opacity duration-200 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </>
   );
 };

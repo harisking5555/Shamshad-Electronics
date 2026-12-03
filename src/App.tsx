@@ -7,6 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { CheckCircle2 } from 'lucide-react';
 import {
+  BRAND_LIST,
+  CATEGORIES,
   DEFAULT_STORE_SETTINGS,
   INITIAL_DEMO_ORDERS,
   PRODUCTS,
@@ -31,6 +33,9 @@ import {
   subscribeProducts,
   subscribeStoreSettings,
 } from './services/storeService';
+import { parseLocationToView, viewToPath } from './utils/routing';
+import { applyPageSeo, initGA4, trackGaEvent, trackGaPageView } from './utils/seo';
+import { warmImageCache } from './utils/imagePreloader';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
@@ -43,6 +48,7 @@ import { EmiPlansView } from './components/EmiPlansView';
 import { AboutPageView } from './components/AboutPageView';
 import { ContactPageView } from './components/ContactPageView';
 import { AdminView } from './components/AdminView';
+import { NotFoundView } from './components/NotFoundView';
 import { CartDrawer } from './components/CartDrawer';
 import { SearchOverlay } from './components/SearchOverlay';
 import { BuyingGuideModal, GuideType } from './components/BuyingGuideModal';
@@ -52,7 +58,14 @@ const CART_STORAGE_KEY = 'shamshad_electronics_cart_v1';
 const ORDERS_STORAGE_KEY = 'shamshad_electronics_orders_v1';
 
 export default function App() {
-  const [activeView, setActiveView] = useState<ActiveView>({ type: 'home' });
+  const [activeView, setActiveView] = useState<ActiveView>(() => {
+    if (typeof window === 'undefined') return { type: 'home' };
+    const parsed = parseLocationToView(window.location.pathname, window.location.search, PRODUCTS);
+    if (parsed.redirectPath) {
+      window.history.replaceState(null, '', parsed.redirectPath);
+    }
+    return parsed.view;
+  });
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [storeBootstrapped, setStoreBootstrapped] = useState(false);
@@ -129,6 +142,15 @@ export default function App() {
               ...DEFAULT_STORE_SETTINGS.walletDetails,
               ...(remoteSettings.walletDetails || {}),
             },
+            seo: {
+              ...(DEFAULT_STORE_SETTINGS.seo || {
+                ga4MeasurementId: 'G-RJ87NEWC3Q',
+                googleSiteVerification: '',
+                canonicalBaseUrl: 'https://shamshadelectronics.store',
+                defaultKeywords: '',
+              }),
+              ...(remoteSettings.seo || {}),
+            },
           });
         }
       },
@@ -194,6 +216,90 @@ export default function App() {
     }
   }, [orders]);
 
+  // Sync browser Back / Forward buttons with clean SEO URLs
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseLocationToView(
+        window.location.pathname,
+        window.location.search,
+        products
+      );
+      if (parsed.redirectPath) {
+        window.history.replaceState(null, '', parsed.redirectPath);
+      }
+      setActiveView(parsed.view);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [products]);
+
+  // Re-resolve direct /product/:slug URLs once live Firestore catalog arrives
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname.toLowerCase().startsWith('/product/')) {
+      const parsed = parseLocationToView(
+        window.location.pathname,
+        window.location.search,
+        products
+      );
+      if (parsed.redirectPath) {
+        window.history.replaceState(null, '', parsed.redirectPath);
+      }
+      if (parsed.view.type === 'product') {
+        setActiveView(parsed.view);
+      }
+    }
+  }, [products]);
+
+  // Apply dynamic per-page SEO metadata, Schema.org JSON-LD & GA4 tracking
+  useEffect(() => {
+    const seoMeta = applyPageSeo(activeView, products, settings);
+    const gaId = settings.seo?.ga4MeasurementId;
+    initGA4(gaId);
+    trackGaPageView(gaId, seoMeta.path, seoMeta.title);
+
+    if (activeView.type === 'product') {
+      const p = products.find(
+        (item) => item.id === activeView.productId || item.slug === activeView.productId
+      );
+      if (p) {
+        trackGaEvent(gaId, 'view_item', {
+          currency: 'PKR',
+          value: p.price,
+          items: [
+            {
+              item_id: p.id,
+              item_name: p.title,
+              item_brand: p.brand,
+              item_category: p.categoryName,
+              price: p.price,
+            },
+          ],
+        });
+      }
+    } else if (activeView.type === 'catalog' && activeView.query) {
+      trackGaEvent(gaId, 'search', { search_term: activeView.query });
+    }
+  }, [activeView, products, settings]);
+
+  // Preload secondary hero, category, product & all 40 brand logo images immediately after initial paint
+  useEffect(() => {
+    const urls: string[] = [
+      settings.logoUrl,
+      settings.heroImage,
+      ...settings.heroSlides.map((s) => s.image),
+      ...CATEGORIES.map((c) => c.image),
+      ...products.flatMap((p) => [p.image, ...p.gallery]),
+      ...BRAND_LIST.map((b) => b.logo),
+    ];
+
+    const timer = window.setTimeout(() => {
+      warmImageCache(urls, 8);
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [products, settings.heroImage, settings.heroSlides, settings.logoUrl]);
+
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => {
@@ -203,6 +309,26 @@ export default function App() {
 
   const navigate = (view: ActiveView) => {
     setActiveView(view);
+    if (typeof window !== 'undefined') {
+      const targetPath = viewToPath(view, products);
+      const currentFull = `${window.location.pathname}${window.location.search}`;
+      if (targetPath && targetPath !== currentFull) {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+    if (view.type === 'checkout') {
+      trackGaEvent(settings.seo?.ga4MeasurementId, 'begin_checkout', {
+        currency: 'PKR',
+        value: cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        items: cartItems.map((item) => ({
+          item_id: item.productId,
+          item_name: item.title,
+          item_brand: item.brand,
+          price: item.price,
+          quantity: item.quantity,
+        })),
+      });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -243,6 +369,21 @@ export default function App() {
           quantity,
         },
       ];
+    });
+
+    trackGaEvent(settings.seo?.ga4MeasurementId, 'add_to_cart', {
+      currency: 'PKR',
+      value: price * quantity,
+      items: [
+        {
+          item_id: product.id,
+          item_name: product.title,
+          item_brand: product.brand,
+          item_category: product.categoryName,
+          price,
+          quantity,
+        },
+      ],
     });
 
     showToast(`Added "${product.title}" to cart`);
@@ -293,6 +434,19 @@ export default function App() {
       // Graceful fallback if Firestore rules aren't published yet
     }
     setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
+    trackGaEvent(settings.seo?.ga4MeasurementId, 'purchase', {
+      transaction_id: order.id,
+      currency: 'PKR',
+      value: order.total,
+      shipping: 0,
+      items: order.items.map((item) => ({
+        item_id: item.productId,
+        item_name: item.title,
+        item_brand: item.brand,
+        price: item.price,
+        quantity: item.quantity,
+      })),
+    });
     setCartItems([]);
     navigate({ type: 'order-confirmation', orderId: order.id });
     showToast(`Order ${order.id} placed successfully!`);
@@ -305,6 +459,10 @@ export default function App() {
       // Graceful fallback in local session if Firestore rules aren't published yet
     }
     setInquiries((prev) => [inquiry, ...prev]);
+    trackGaEvent(settings.seo?.ga4MeasurementId, 'generate_lead', {
+      event_category: 'inquiry',
+      event_label: inquiry.subject,
+    });
     showToast('Inquiry submitted! Our team will contact you shortly.');
   };
 
@@ -335,20 +493,15 @@ export default function App() {
           />
         );
       case 'product': {
-        const product =
-          products.find((p) => p.id === activeView.productId) || products[0];
+        const product = products.find(
+          (p) => p.id === activeView.productId || p.slug === activeView.productId
+        );
         if (!product) {
           return (
-            <div className="max-w-[1280px] mx-auto px-4 py-12 text-center">
-              <p className="text-sm text-[#4B5563] mb-4">No product selected.</p>
-              <button
-                type="button"
-                onClick={() => navigate({ type: 'catalog' })}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#0E4478] rounded-lg"
-              >
-                Browse Catalog
-              </button>
-            </div>
+            <NotFoundView
+              path={`/product/${activeView.productId}`}
+              onNavigate={navigate}
+            />
           );
         }
         const related = products
@@ -412,8 +565,10 @@ export default function App() {
             onShowToast={showToast}
           />
         );
+      case 'not-found':
+        return <NotFoundView path={activeView.path} onNavigate={navigate} />;
       default:
-        return null;
+        return <NotFoundView path="/" onNavigate={navigate} />;
     }
   };
 

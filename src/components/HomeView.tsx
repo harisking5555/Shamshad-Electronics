@@ -296,7 +296,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="relative rounded-xl overflow-hidden border border-[#DCE2EA] bg-white h-[240px] sm:h-[340px] lg:h-[390px] p-2 sm:p-4 flex items-center justify-center shadow-sm">
                 <ProductImage
                   src={currentSlide.image}
-                  alt={currentSlide.title}
+                  alt={`${currentSlide.title} - ${settings.name}`}
+                  title={currentSlide.title}
+                  priority
                   className="max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-300"
                 />
                 <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm border border-[#DCE2EA] rounded-lg px-3 py-1.5 shadow-sm inline-flex items-center gap-1.5">
@@ -378,7 +380,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="relative h-32 sm:h-44 w-full bg-white p-2 sm:p-3 flex items-center justify-center overflow-hidden border-b border-[#E5E9F0]">
                   <ProductImage
                     src={category.image}
-                    alt={category.name}
+                    alt={`${category.name} - ${category.description} | ${settings.name}`}
+                    title={`${category.name} in Pakistan`}
                     className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                   <span className="absolute top-2 left-2 sm:top-3 sm:left-3 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/95 backdrop-blur-sm border border-[#DCE2EA] text-[10px] sm:text-[11px] font-bold text-[#0E4478] shadow-sm">

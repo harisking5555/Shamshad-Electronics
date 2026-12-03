@@ -27,7 +27,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       >
         <ProductImage
           src={product.image}
-          alt={product.title}
+          alt={`${product.title} - ${product.brand} official warranty Pakistan`}
+          title={`${product.title} (${formatPKR(product.price)})`}
           className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
         />
         {savings > 0 && (

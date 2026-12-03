@@ -112,8 +112,10 @@ export const BrandSlider: React.FC<BrandSliderProps> = ({ onNavigate }) => {
             >
               <img
                 src={brand.logo}
-                alt={brand.name}
-                loading="lazy"
+                alt={`${brand.name} official appliances Pakistan`}
+                title={`${brand.name} Appliances - Shamshad Electronics`}
+                loading="eager"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
               />

@@ -214,7 +214,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
-      <nav className="flex items-center gap-2 text-xs text-[#6B7280] mb-4" aria-label="Breadcrumb">
+      <nav className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280] mb-4" aria-label="Breadcrumb">
         <button
           type="button"
           onClick={() => onNavigate({ type: 'home' })}
@@ -222,9 +222,25 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         >
           Home
         </button>
+        {singleSelectedBrand && (
+          <>
+            <span aria-hidden="true">/</span>
+            <button
+              type="button"
+              onClick={() => onNavigate({ type: 'brands' })}
+              className="hover:text-[#0E4478]"
+            >
+              Brands
+            </button>
+          </>
+        )}
         <span aria-hidden="true">/</span>
         <span className="font-semibold text-[#18212F]">
-          {activeCategoryObj ? activeCategoryObj.name : 'All Appliances'}
+          {singleSelectedBrand
+            ? singleSelectedBrand
+            : activeCategoryObj
+            ? activeCategoryObj.name
+            : 'All Appliances'}
         </span>
       </nav>
 
@@ -234,7 +250,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             <div className="w-24 sm:w-32 h-14 sm:h-16 p-2 bg-white border border-[#DCE2EA] rounded-xl flex items-center justify-center shrink-0">
               <img
                 src={singleBrandLogo}
-                alt={singleSelectedBrand || ''}
+                alt={`${singleSelectedBrand} official appliances Pakistan`}
+                title={`${singleSelectedBrand} Authorized Products`}
+                loading="eager"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="max-w-full max-h-full w-auto h-auto object-contain"
               />

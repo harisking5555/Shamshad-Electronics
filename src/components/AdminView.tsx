@@ -24,9 +24,13 @@ import {
   Globe,
   Image as ImageIcon,
   X,
+  CheckCircle2,
+  ShieldCheck,
+  ExternalLink,
+  BarChart3,
 } from 'lucide-react';
 import { ADMIN_UID, auth } from '../firebase/client';
-import { BRANDS, CATEGORIES } from '../data/catalog';
+import { BRANDS, CATEGORIES, DEFAULT_STORE_SETTINGS } from '../data/catalog';
 import {
   CategoryId,
   CustomerInquiry,
@@ -37,6 +41,7 @@ import {
   StoreSettings,
 } from '../types/store';
 import { formatPKR } from '../utils/format';
+import { runSiteSeoAudit, SEO_KEYWORD_MAP } from '../utils/seo';
 import {
   deleteInquiryFromFirestore,
   deleteProductFromFirestore,
@@ -124,11 +129,26 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [uploadError, setUploadError] = useState('');
 
   // Site settings draft state
-  const [settingsDraft, setSettingsDraft] = useState<StoreSettings>(settings);
+  const mergeSeoDefaults = (s: StoreSettings): StoreSettings => ({
+    ...s,
+    seo: {
+      ...(DEFAULT_STORE_SETTINGS.seo || {
+        ga4MeasurementId: 'G-RJ87NEWC3Q',
+        googleSiteVerification: '',
+        canonicalBaseUrl: 'https://shamshadelectronics.store',
+        defaultKeywords: '',
+      }),
+      ...(s.seo || {}),
+    },
+  });
+
+  const [settingsDraft, setSettingsDraft] = useState<StoreSettings>(() =>
+    mergeSeoDefaults(settings)
+  );
   const [savingSettings, setSavingSettings] = useState(false);
 
   React.useEffect(() => {
-    setSettingsDraft(settings);
+    setSettingsDraft(mergeSeoDefaults(settings));
   }, [settings]);
 
   const isAuthorizedAdmin = Boolean(user && user.uid === ADMIN_UID);
@@ -534,6 +554,111 @@ export const AdminView: React.FC<AdminViewProps> = ({
               <p><strong className="text-[#18212F]">Branches Configured:</strong> {settings.branches.length} Locations</p>
             </div>
           </div>
+
+          {/* SEO Audit, Keyword Mapping & Sitemap Tools */}
+          {(() => {
+            const seoAudit = runSiteSeoAudit(products, settings);
+            return (
+              <div className="bg-white border border-[#DCE2EA] rounded-xl p-5 sm:p-6 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E9F0] pb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-lg bg-[#EEF3F8] flex items-center justify-center text-[#0E4478]">
+                      <BarChart3 className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="font-display font-bold text-base sm:text-lg text-[#0E4478]">
+                        A–Z Technical &amp; On-Page SEO Audit
+                      </h2>
+                      <p className="text-xs text-[#6B7280]">
+                        Live verification of Meta Tags, Clean URLs, JSON-LD Schema, XML Sitemap &amp; GA4
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ECFDF5] text-[#0F7A48] border border-[#A7F3D0]">
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>SEO Score: {seoAudit.score}%</span>
+                    </span>
+                    <a
+                      href="/sitemap.xml"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border border-[#DCE2EA]"
+                    >
+                      <span>XML Sitemap</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      href="/robots.txt"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border border-[#DCE2EA]"
+                    >
+                      <span>Robots.txt</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {seoAudit.checks.map((item) => (
+                    <div
+                      key={item.label}
+                      className={`p-3.5 rounded-lg border flex items-start gap-2.5 ${
+                        item.passed
+                          ? 'bg-[#F8FAFC] border-[#DCE2EA]'
+                          : 'bg-[#FFFBEB] border-[#FDE68A]'
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
+                          item.passed ? 'text-[#0F7A48]' : 'text-[#D97706]'
+                        }`}
+                      />
+                      <div>
+                        <p className="text-xs font-bold text-[#18212F]">{item.label}</p>
+                        <p className="text-[11px] text-[#4B5563] mt-0.5">{item.detail}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <h3 className="font-display font-bold text-sm text-[#18212F] mb-2.5">
+                    Page-by-Page Keyword Mapping &amp; Search Intent Strategy
+                  </h3>
+                  <div className="overflow-x-auto border border-[#DCE2EA] rounded-lg">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead className="bg-[#F8FAFC] text-[#374151] border-b border-[#DCE2EA]">
+                        <tr>
+                          <th className="py-2.5 px-3 font-semibold">Page</th>
+                          <th className="py-2.5 px-3 font-semibold">Clean URL</th>
+                          <th className="py-2.5 px-3 font-semibold">Search Intent</th>
+                          <th className="py-2.5 px-3 font-semibold">Target Keywords</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E5E9F0]">
+                        {SEO_KEYWORD_MAP.map((row) => (
+                          <tr key={row.urlPattern} className="hover:bg-[#F8FAFC]">
+                            <td className="py-2 px-3 font-semibold text-[#0E4478] whitespace-nowrap">
+                              {row.page}
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-[#0369A1] whitespace-nowrap">
+                              {row.urlPattern}
+                            </td>
+                            <td className="py-2 px-3 text-[#4B5563] whitespace-nowrap">
+                              {row.searchIntent}
+                            </td>
+                            <td className="py-2 px-3 text-[#374151]">{row.primaryKeywords}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -1218,6 +1343,114 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   value={settingsDraft.aboutSummary}
                   onChange={(e) =>
                     setSettingsDraft({ ...settingsDraft, aboutSummary: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* SEO, Google Analytics 4 & Search Console Settings */}
+          <div className="bg-white border border-[#DCE2EA] rounded-xl p-5 sm:p-6 space-y-4">
+            <h2 className="font-display font-bold text-base sm:text-lg text-[#0E4478] flex items-center gap-2">
+              <Globe className="w-5 h-5 text-[#0369A1]" />
+              <span>SEO, Google Analytics (GA4) &amp; Search Console</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  Google Analytics 4 (GA4) Measurement ID
+                </label>
+                <input
+                  type="text"
+                  value={settingsDraft.seo?.ga4MeasurementId || ''}
+                  onChange={(e) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      seo: {
+                        ...(settingsDraft.seo || {
+                          ga4MeasurementId: 'G-RJ87NEWC3Q',
+                          googleSiteVerification: '',
+                          canonicalBaseUrl: 'https://shamshadelectronics.store',
+                          defaultKeywords: '',
+                        }),
+                        ga4MeasurementId: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="G-RJ87NEWC3Q"
+                  className="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  Google Search Console Verification Code
+                </label>
+                <input
+                  type="text"
+                  value={settingsDraft.seo?.googleSiteVerification || ''}
+                  onChange={(e) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      seo: {
+                        ...(settingsDraft.seo || {
+                          ga4MeasurementId: 'G-RJ87NEWC3Q',
+                          googleSiteVerification: '',
+                          canonicalBaseUrl: 'https://shamshadelectronics.store',
+                          defaultKeywords: '',
+                        }),
+                        googleSiteVerification: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Paste verification token or meta content value"
+                  className="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  Canonical Store Domain
+                </label>
+                <input
+                  type="url"
+                  value={settingsDraft.seo?.canonicalBaseUrl || 'https://shamshadelectronics.store'}
+                  onChange={(e) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      seo: {
+                        ...(settingsDraft.seo || {
+                          ga4MeasurementId: 'G-RJ87NEWC3Q',
+                          googleSiteVerification: '',
+                          canonicalBaseUrl: 'https://shamshadelectronics.store',
+                          defaultKeywords: '',
+                        }),
+                        canonicalBaseUrl: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  Default Store Meta Keywords
+                </label>
+                <input
+                  type="text"
+                  value={settingsDraft.seo?.defaultKeywords || ''}
+                  onChange={(e) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      seo: {
+                        ...(settingsDraft.seo || {
+                          ga4MeasurementId: 'G-RJ87NEWC3Q',
+                          googleSiteVerification: '',
+                          canonicalBaseUrl: 'https://shamshadelectronics.store',
+                          defaultKeywords: '',
+                        }),
+                        defaultKeywords: e.target.value,
+                      },
+                    })
                   }
                   className="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg"
                 />

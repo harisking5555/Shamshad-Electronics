@@ -105,6 +105,13 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   aboutHeadline: 'Authorized Home Appliances Retailer Serving Families Since 1972',
   aboutSummary:
     'Operating for over 54 years from our two Charsadda branches, Shamshad Electronics supplies factory-sealed home appliances directly from authorized brand distributors. Every purchase includes a stamped manufacturer warranty card, transparent market rates, and Free Nationwide Delivery across Pakistan.',
+  seo: {
+    ga4MeasurementId: 'G-RJ87NEWC3Q',
+    googleSiteVerification: '',
+    canonicalBaseUrl: 'https://shamshadelectronics.store',
+    defaultKeywords:
+      'Shamshad Electronics, electronics store Pakistan, home appliances Charsadda, inverter AC price Pakistan, Gree AC, Dawlance refrigerator, Haier fridge, TCL QLED TV, washing machine 0% EMI, free delivery Pakistan',
+  },
 };
 
 // Backwards-compatible alias for static references
