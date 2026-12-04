@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ShieldCheck,
@@ -20,14 +20,8 @@ import {
   Snowflake,
   Waves,
   Search,
-  Sparkles,
-  Utensils,
-  Droplets,
-  Fan,
-  Speaker,
   Award,
   Clock,
-  Home,
 } from 'lucide-react';
 import { CATEGORIES, STORE_FAQS, STORE_TESTIMONIALS } from '../data/catalog';
 import { ActiveView, CategoryId, CustomerInquiry, HeroSlide, Product, StoreSettings } from '../types/store';
@@ -47,17 +41,15 @@ interface HomeViewProps {
   onSubmitInquiry: (inquiry: CustomerInquiry) => Promise<void>;
 }
 
-type HomeTab =
-  | 'featured'
-  | 'air-conditioners'
-  | 'refrigerators'
-  | 'led-tvs'
-  | 'washing-machines'
-  | 'kitchen-appliances'
-  | 'water-dispensers'
-  | 'air-coolers'
-  | 'home-audio'
-  | 'home-appliances';
+const FEATURED_HOME_CATEGORIES: {
+  id: CategoryId;
+  eyebrow: string;
+}[] = [
+  { id: 'air-conditioners', eyebrow: 'Inverter Cooling Solutions' },
+  { id: 'refrigerators', eyebrow: 'Energy Saving Cooling' },
+  { id: 'led-tvs', eyebrow: 'Cinema & 4K Smart Displays' },
+  { id: 'washing-machines', eyebrow: 'Front-Load & Top-Load Washers' },
+];
 
 const resolveSlideTargetView = (targetViewType: HeroSlide['targetViewType']): ActiveView => {
   if (targetViewType === 'emi-plans') return { type: 'emi-plans' };
@@ -67,22 +59,100 @@ const resolveSlideTargetView = (targetViewType: HeroSlide['targetViewType']): Ac
   return { type: 'catalog' };
 };
 
-const HOME_TABS: {
-  id: HomeTab;
-  label: string;
-  icon: React.FC<{ className?: string }>;
-}[] = [
-  { id: 'featured', label: 'Best Sellers', icon: Sparkles },
-  { id: 'air-conditioners', label: 'Air Conditioners', icon: Wind },
-  { id: 'refrigerators', label: 'Refrigerators', icon: Snowflake },
-  { id: 'led-tvs', label: 'LED TVs', icon: Tv },
-  { id: 'washing-machines', label: 'Washers', icon: Waves },
-  { id: 'kitchen-appliances', label: 'Kitchen', icon: Utensils },
-  { id: 'water-dispensers', label: 'Dispensers', icon: Droplets },
-  { id: 'air-coolers', label: 'Air Coolers', icon: Fan },
-  { id: 'home-audio', label: 'Audio', icon: Speaker },
-  { id: 'home-appliances', label: 'Home Appliances', icon: Home },
-];
+interface CategoryProductRowProps {
+  categoryId: CategoryId;
+  eyebrow: string;
+  products: Product[];
+  onNavigate: (view: ActiveView) => void;
+  onAddToCart: (product: Product) => void;
+}
+
+const CategoryProductRow: React.FC<CategoryProductRowProps> = ({
+  categoryId,
+  eyebrow,
+  products,
+  onNavigate,
+  onAddToCart,
+}) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const category = CATEGORIES.find((c) => c.id === categoryId);
+  if (!category || products.length === 0) return null;
+
+  const handleStep = (dir: -1 | 1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const step = window.innerWidth < 640 ? 280 : 520;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (dir === -1 && el.scrollLeft <= 4) {
+      el.scrollTo({ left: maxScroll, behavior: 'smooth' });
+    } else if (dir === 1 && el.scrollLeft >= maxScroll - 8) {
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      el.scrollBy({ left: dir * step, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <section className="max-w-[1280px] mx-auto px-3 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-4 sm:mb-5">
+        <div>
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0369A1] mb-1">
+            {eyebrow}
+          </p>
+          <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0E4478] flex items-center gap-2">
+            <CategoryIcon categoryId={categoryId} className="w-5 h-5 text-[#0369A1] shrink-0" />
+            <span>{category.name}</span>
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleStep(-1)}
+            aria-label={`Previous ${category.name}`}
+            className="p-2 rounded-lg bg-white hover:bg-[#EEF3F8] border border-[#DCE2EA] text-[#0E4478] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStep(1)}
+            aria-label={`Next ${category.name}`}
+            className="p-2 rounded-lg bg-white hover:bg-[#EEF3F8] border border-[#DCE2EA] text-[#0E4478] transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate({ type: 'catalog', categoryId })}
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors whitespace-nowrap"
+          >
+            <span>View All</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="flex items-stretch gap-2.5 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x py-1"
+      >
+        {products.map((product) => (
+          <div
+            key={product.id}
+            className="snap-start shrink-0 w-[48.5%] sm:w-[32%] lg:w-[23.8%] flex flex-col"
+          >
+            <ProductCard
+              product={product}
+              onOpenProduct={(id) => onNavigate({ type: 'product', productId: id })}
+              onAddToCart={onAddToCart}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
 
 export const HomeView: React.FC<HomeViewProps> = ({
   products,
@@ -92,11 +162,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenGuide,
   onSubmitInquiry,
 }) => {
-  const heroSlides = settings.heroSlides.length > 0 ? settings.heroSlides : [];
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
   const [heroSearch, setHeroSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<HomeTab>('featured');
   const [testimonialSlide, setTestimonialSlide] = useState(0);
   const [testimonialPaused, setTestimonialPaused] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(STORE_FAQS[0]?.id || null);
@@ -106,17 +172,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [contactMessage, setContactMessage] = useState('');
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactSent, setContactSent] = useState(false);
-
-  const slideCount = heroSlides.length || 1;
-  const safeActiveSlide = activeSlide % slideCount;
-
-  useEffect(() => {
-    if (heroPaused || heroSlides.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 5500);
-    return () => clearInterval(timer);
-  }, [heroPaused, heroSlides.length]);
 
   const testimonialPages = Math.ceil(STORE_TESTIMONIALS.length / 2);
   useEffect(() => {
@@ -163,22 +218,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
     }
   };
 
-  const tabProducts =
-    activeTab === 'featured'
-      ? products.filter((p) => p.isFeatured).slice(0, 8)
-      : products.filter((p) => p.categoryId === activeTab);
-
-  const currentSlide = heroSlides[safeActiveSlide] || {
-    id: 'fallback',
+  const primaryBanner = settings.heroSlides[0] || {
+    id: 'primary-banner',
     eyebrow: `Official Authorized Retailer · Since ${settings.foundedYear}`,
     title: 'Genuine Home Appliances Built for Everyday Comfort',
     subtitle: settings.aboutSummary,
-    priceNote: 'Split ACs Starting Rs. 129,900',
+    priceNote: 'Free Delivery Across All of Pakistan',
     badge: settings.freeDeliveryNote,
-    image: settings.heroImage,
+    image: '/src/assets/images/hero_banner_wide_1796387007755.jpg',
     ctaLabel: 'Shop All Appliances',
     targetViewType: 'catalog' as const,
   };
+
+  const legacyHeroImg = '/src/assets/images/hero_appliances_showcase_1795715575065.jpg';
+  const bannerBackgroundImage =
+    !primaryBanner.image || primaryBanner.image === legacyHeroImg
+      ? '/src/assets/images/hero_banner_wide_1796387007755.jpg'
+      : primaryBanner.image;
+
   const visibleTestimonials = STORE_TESTIMONIALS.slice(
     testimonialSlide * 2,
     testimonialSlide * 2 + 2
@@ -186,44 +243,54 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="space-y-10 sm:space-y-14">
-      {/* 1. Clean Split Hero Campaign Slider + Value Strip */}
-      <section
-        className="bg-white border-b border-[#DCE2EA]"
-        onMouseEnter={() => setHeroPaused(true)}
-        onMouseLeave={() => setHeroPaused(false)}
-      >
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 pt-5 sm:pt-8 pb-6 sm:pb-9">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            {/* Left Copy & Search */}
-            <div className="lg:col-span-6 space-y-4 sm:space-y-5">
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0369A1]">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>{currentSlide.eyebrow}</span>
+      {/* 1. Single Full-Width Hero Banner with Background Image + Overlay Text */}
+      <section className="w-full border-b border-[#DCE2EA] bg-white">
+        <div className="relative w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] flex items-center overflow-hidden bg-[#061D36]">
+          <img
+            src={bannerBackgroundImage}
+            alt={`${primaryBanner.title} - ${settings.name}`}
+            title={primaryBanner.title}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#061D36]/95 via-[#092E54]/82 to-[#092E54]/35 sm:via-[#092E54]/78 sm:to-[#092E54]/20"
+          />
+
+          <div className="relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
+            <div className="max-w-xl space-y-4 sm:space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 backdrop-blur-sm text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#7DD3FC]">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-[#38BDF8]" />
+                <span>{primaryBanner.eyebrow}</span>
               </div>
 
-              <h1 className="font-display font-bold text-2xl sm:text-4xl lg:text-[42px] text-[#18212F] leading-[1.14] text-balance">
-                {currentSlide.title}
+              <h1 className="font-display font-bold text-2xl sm:text-4xl lg:text-[46px] text-white leading-[1.12] text-balance drop-shadow-sm">
+                {primaryBanner.title}
               </h1>
 
-              <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed max-w-lg line-clamp-2">
-                {currentSlide.subtitle}
+              <p className="text-xs sm:text-sm lg:text-base text-[#E2E8F0] leading-relaxed max-w-lg">
+                {primaryBanner.subtitle}
               </p>
 
               {/* Inline Search Bar */}
-              <form onSubmit={handleHeroSearch} className="flex items-stretch gap-2 pt-1 max-w-xl">
+              <form onSubmit={handleHeroSearch} className="flex items-stretch gap-2 pt-1 max-w-lg">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={heroSearch}
                     onChange={(e) => setHeroSearch(e.target.value)}
                     placeholder="Search Gree AC, Dawlance Fridge, 4K TV..."
-                    className="w-full pl-9 pr-3 py-2.5 sm:py-3 text-xs sm:text-sm bg-[#F8FAFC] border border-[#DCE2EA] rounded-lg text-[#18212F] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0E4478]"
+                    className="w-full pl-10 pr-3 py-2.5 sm:py-3 text-xs sm:text-sm bg-white border border-white/20 rounded-lg text-[#18212F] placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm"
                 >
                   <Search className="w-4 h-4" />
                   <span>Search</span>
@@ -234,113 +301,55 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => onNavigate(resolveSlideTargetView(currentSlide.targetViewType))}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors"
+                  onClick={() => onNavigate(resolveSlideTargetView(primaryBanner.targetViewType))}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-[#061D36] bg-white hover:bg-[#F1F5F9] rounded-lg transition-colors shadow-sm"
                 >
-                  <span>{currentSlide.ctaLabel}</span>
+                  <span>{primaryBanner.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate({ type: 'emi-plans' })}
-                  className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-[#0E4478] bg-[#EEF3F8] hover:bg-[#E1EAF3] rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-sm rounded-lg transition-colors"
                 >
-                  <CreditCard className="w-4 h-4 text-[#0369A1]" />
+                  <CreditCard className="w-4 h-4 text-[#7DD3FC]" />
                   <span>0% EMI Plans</span>
                 </button>
-              </div>
-
-              {/* Slider Navigation Controls (Always Icon + Text) */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0F3F7]">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveSlide(
-                        (prev) => (prev - 1 + slideCount) % slideCount
-                      )
-                    }
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border border-[#DCE2EA] rounded-md transition-colors"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Prev</span>
-                  </button>
-                  <div className="flex items-center gap-1.5 px-1">
-                    {heroSlides.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setActiveSlide(idx)}
-                        aria-label={`Slide ${idx + 1}`}
-                        className={`h-2 rounded-full transition-all ${
-                          safeActiveSlide === idx ? 'w-6 bg-[#0369A1]' : 'w-2 bg-[#CBD5E1]'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSlide((prev) => (prev + 1) % slideCount)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0E4478] bg-[#F8FAFC] hover:bg-[#EEF3F8] border border-[#DCE2EA] rounded-md transition-colors"
-                  >
-                    <span>Next</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <span className="text-xs font-semibold text-[#0F7A48] tabular-nums">
-                  {currentSlide.priceNote}
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6EE7B7] ml-1">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{primaryBanner.badge}</span>
                 </span>
               </div>
             </div>
+          </div>
+        </div>
 
-            {/* Right Clean Uncropped Product Showcase Image */}
-            <div className="lg:col-span-6">
-              <div className="relative rounded-xl overflow-hidden border border-[#DCE2EA] bg-white h-[240px] sm:h-[340px] lg:h-[390px] p-2 sm:p-4 flex items-center justify-center shadow-sm">
-                <ProductImage
-                  src={currentSlide.image}
-                  alt={`${currentSlide.title} - ${settings.name}`}
-                  title={currentSlide.title}
-                  priority
-                  className="max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-300"
-                />
-                <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm border border-[#DCE2EA] rounded-lg px-3 py-1.5 shadow-sm inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0F7A48] shrink-0" />
-                  <span className="text-[11px] sm:text-xs font-semibold text-[#18212F]">
-                    {currentSlide.badge}
-                  </span>
+        {/* 4-Column Store Assurance Strip */}
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            { icon: ShieldCheck, title: 'Genuine Warranty', desc: 'Official sealed stock' },
+            { icon: CreditCard, title: '0% Bank EMI', desc: '3 to 12 months plans' },
+            { icon: TrendingDown, title: 'Daily Rates', desc: 'Transparent market pricing' },
+            { icon: Truck, title: 'Free Delivery', desc: 'All across Pakistan' },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-start gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E9F0]"
+              >
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white border border-[#DCE2EA] flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#0369A1]" />
+                </div>
+                <div>
+                  <h2 className="font-display font-semibold text-xs sm:text-sm text-[#18212F]">
+                    {item.title}
+                  </h2>
+                  <p className="text-[10px] sm:text-xs text-[#6B7280] mt-0.5">{item.desc}</p>
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* 4-Column Store Assurance Strip */}
-          <div className="mt-6 pt-5 border-t border-[#E5E9F0] grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[
-              { icon: ShieldCheck, title: 'Genuine Warranty', desc: 'Official sealed stock' },
-              { icon: CreditCard, title: '0% Bank EMI', desc: '3 to 12 months plans' },
-              { icon: TrendingDown, title: 'Daily Rates', desc: 'Transparent market pricing' },
-              { icon: Truck, title: 'Free Delivery', desc: 'All across Pakistan' },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="flex items-start gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E9F0]"
-                >
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white border border-[#DCE2EA] flex items-center justify-center shrink-0">
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#0369A1]" />
-                  </div>
-                  <div>
-                    <h2 className="font-display font-semibold text-xs sm:text-sm text-[#18212F]">
-                      {item.title}
-                    </h2>
-                    <p className="text-[10px] sm:text-xs text-[#6B7280] mt-0.5">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            );
+          })}
         </div>
       </section>
 
@@ -412,83 +421,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 3. Today's Best Prices (Strictly 2 per row on mobile, 3-4 on desktop) */}
-      <section className="max-w-[1280px] mx-auto px-3 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-5 sm:mb-6">
-          <div>
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0369A1] mb-1">
-              Transparent Daily Showroom Rates
-            </p>
-            <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0E4478]">
-              Today&rsquo;s Best Prices
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            {HOME_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] sm:text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
-                    activeTab === tab.id
-                      ? 'bg-[#0E4478] text-white'
-                      : 'bg-white text-[#374151] border border-[#DCE2EA] hover:border-[#0E4478]'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {tabProducts.length === 0 ? (
-          <div className="bg-white border border-[#DCE2EA] rounded-xl p-8 text-center">
-            <p className="text-sm text-[#4B5563] mb-3">
-              No appliances currently listed in this tab.
-            </p>
-            <button
-              type="button"
-              onClick={() => onNavigate({ type: 'catalog' })}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0E4478] rounded-lg"
-            >
-              Browse All Appliances
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
-            {tabProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onOpenProduct={(id) => onNavigate({ type: 'product', productId: id })}
-                onAddToCart={onAddToCart}
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate(
-                activeTab === 'featured'
-                  ? { type: 'catalog' }
-                  : { type: 'catalog', categoryId: activeTab as CategoryId }
-              )
-            }
-            className="inline-flex items-center gap-2 px-6 py-3 text-xs sm:text-sm font-semibold text-white bg-[#0E4478] hover:bg-[#092E54] rounded-lg transition-colors"
-          >
-            <span>View Full Appliance Catalog</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-      </section>
+      {/* 3. Dedicated Single-Row Horizontal Category Product Sliders (4 Key Categories) */}
+      <div className="space-y-10 sm:space-y-12">
+        {FEATURED_HOME_CATEGORIES.map((cat) => (
+          <CategoryProductRow
+            key={cat.id}
+            categoryId={cat.id}
+            eyebrow={cat.eyebrow}
+            products={products.filter((p) => p.categoryId === cat.id)}
+            onNavigate={onNavigate}
+            onAddToCart={onAddToCart}
+          />
+        ))}
+      </div>
 
       {/* 4. Responsive Brand Logo Slider (Mobile & Laptop) */}
       <BrandSlider onNavigate={onNavigate} />

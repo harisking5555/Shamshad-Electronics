@@ -17,7 +17,9 @@
             "kitchen-appliances",
             "water-dispensers",
             "air-coolers",
-            "home-audio"
+            "home-audio",
+            "home-appliances",
+            "geysers-heaters"
           ]
         },
         "categoryName": { "type": "string", "maxLength": 80 },

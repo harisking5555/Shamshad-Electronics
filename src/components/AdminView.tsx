@@ -65,13 +65,14 @@ interface AdminViewProps {
 
 type AdminTab = 'overview' | 'products' | 'settings' | 'orders' | 'inquiries';
 
-const createEmptyProduct = (): Product => {
+const createEmptyProduct = (defaultCategory: CategoryId = 'air-conditioners'): Product => {
   const id = `prod-${Date.now()}`;
+  const matchedCat = CATEGORIES.find((c) => c.id === defaultCategory);
   return {
     id,
     slug: id,
-    categoryId: 'air-conditioners',
-    categoryName: 'Air Conditioners',
+    categoryId: defaultCategory,
+    categoryName: matchedCat ? matchedCat.name : 'Air Conditioners',
     brand: BRANDS[0],
     title: '',
     shortSubtitle: '',
@@ -526,7 +527,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   type="button"
                   onClick={() => {
                     setActiveTab('products');
-                    setEditingProduct(createEmptyProduct());
+                    setEditingProduct(
+                      createEmptyProduct(
+                        productCategoryFilter !== 'all' ? productCategoryFilter : 'air-conditioners'
+                      )
+                    );
                   }}
                   className="inline-flex items-center justify-center gap-2 p-3.5 text-xs font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors"
                 >
@@ -693,7 +698,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
             <button
               type="button"
-              onClick={() => setEditingProduct(createEmptyProduct())}
+              onClick={() =>
+                setEditingProduct(
+                  createEmptyProduct(
+                    productCategoryFilter !== 'all' ? productCategoryFilter : 'air-conditioners'
+                  )
+                )
+              }
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
@@ -1622,7 +1633,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#374151] mb-1">
-                    Category (Fixed 8 Categories) *
+                    Category *
                   </label>
                   <select
                     value={editingProduct.categoryId}

@@ -10,6 +10,7 @@ import {
   Speaker,
   LayoutGrid,
   Home,
+  Flame,
 } from 'lucide-react';
 import { CategoryId } from '../types/store';
 
@@ -60,6 +61,8 @@ export const CategoryIcon: React.FC<{ categoryId: CategoryId | 'all'; className?
       return <Speaker className={className} />;
     case 'home-appliances':
       return <Home className={className} />;
+    case 'geysers-heaters':
+      return <Flame className={className} />;
     default:
       return <LayoutGrid className={className} />;
   }

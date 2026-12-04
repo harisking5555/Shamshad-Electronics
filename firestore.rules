@@ -33,7 +33,8 @@ service cloud.firestore {
       && data.id is string && data.id.size() <= 128
       && data.categoryId in [
         'air-conditioners', 'refrigerators', 'led-tvs', 'washing-machines',
-        'kitchen-appliances', 'water-dispensers', 'air-coolers', 'home-audio'
+        'kitchen-appliances', 'water-dispensers', 'air-coolers', 'home-audio',
+        'home-appliances', 'geysers-heaters'
       ]
       && data.categoryName is string && data.categoryName.size() <= 80
       && data.brand is string && data.brand.size() <= 60

@@ -19,7 +19,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const monthlyEmi = calculateMonthlyEMI(product.price, 12);
 
   return (
-    <article className="group bg-white border border-[#DCE2EA] rounded-xl overflow-hidden flex flex-col hover:border-[#0369A1]/50 hover:shadow-[0_12px_28px_-10px_rgba(14,68,120,0.14)] transition-all duration-200">
+    <article className="h-full group bg-white border border-[#DCE2EA] rounded-xl overflow-hidden flex flex-col hover:border-[#0369A1]/50 hover:shadow-[0_12px_28px_-10px_rgba(14,68,120,0.14)] transition-all duration-200">
       {/* Studio Image Area (Uncropped full-height product display) */}
       <div
         onClick={() => onOpenProduct(product.id)}

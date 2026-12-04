@@ -7,7 +7,8 @@ export type CategoryId =
   | 'water-dispensers'
   | 'air-coolers'
   | 'home-audio'
-  | 'home-appliances';
+  | 'home-appliances'
+  | 'geysers-heaters';
 
 export interface Category {
   id: CategoryId;

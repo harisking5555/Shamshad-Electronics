@@ -52,7 +52,13 @@ export const SEO_KEYWORD_MAP: KeywordMapEntry[] = [
     page: 'Home Appliances',
     urlPattern: '/category/home-appliances',
     searchIntent: 'Commercial',
-    primaryKeywords: 'home appliances price Pakistan, steam irons, vacuum cleaners, electric geysers',
+    primaryKeywords: 'home appliances price Pakistan, steam irons, vacuum cleaners, daily essentials',
+  },
+  {
+    page: 'Geysers & Heaters',
+    urlPattern: '/category/geysers-heaters',
+    searchIntent: 'Commercial',
+    primaryKeywords: 'instant gas geyser price Pakistan, electric water geyser, room heater',
   },
   {
     page: 'Brands Directory',

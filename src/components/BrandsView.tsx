@@ -60,7 +60,7 @@ export const BrandsView: React.FC<BrandsViewProps> = ({ onNavigate }) => {
               loading="eager"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-105"
             />
           </button>
         ))}
